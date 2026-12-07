@@ -401,6 +401,8 @@
     font-size:11.5px;color:var(--sub);line-height:1.7;
   }
   .hint-line b{color:var(--ink2)}
+  .calc-hint{grid-column:1 / -1;font-size:12px;color:var(--sub);font-weight:600;line-height:1.6;padding:6px 2px}
+  .calc-hint b{color:var(--ink2);font-weight:800}
   .chgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .chbox{border:1px solid var(--line2);background:#FBF7F0;border-radius:11px;padding:8px 9px;min-width:0}
   .chbox-h{font-size:10.5px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:5px;letter-spacing:-.01em}
@@ -1839,20 +1841,26 @@
     var stone = Math.max(0, num($("calcStone").value, 0));
     var wood = Math.max(0, num($("calcWood").value, 0));
     var pack = Math.max(0, num($("calcPack").value, 0));
+    var name = $("calcName").value.trim();
+    if(price <= 0){
+      $("calcOut").innerHTML = '<div class="calc-hint">판매가를 입력하면 채널별 실제 이익·마진율·납부예정 부가세가 바로 계산됩니다. 위에서 상품을 불러오면 판매가가 채워져요.</div>';
+      return;
+    }
     var ss = calcMargin(price, stone, wood, pack, "smartstore");
     var cp = calcMargin(price, stone, wood, pack, "coupang");
-    var name = $("calcName").value.trim();
-    function box(label, cls, m, chName){
+    function box(cls, m, chName){
       return '<div class="chbox">' +
         '<div class="chbox-h"><span class="cdot ' + cls + '"></span>' + chName + '</div>' +
         '<div class="chbox-profit">' + fw(m.profit) + '</div>' +
-        '<div class="chbox-rate">마진 ' + pct1(m.marginPrice) + ' · 원가대비 ' + pct1(m.roiCost) + '</div>' +
+        '<div class="chbox-rate">마진 ' + pct1(m.marginPrice) + ' · 원가대비 ' + (m.totalCost > 0 ? pct1(m.roiCost) : "—") + '</div>' +
         '<div class="chbox-vat">판매가 ' + fn(m.price) + ' · 총원가 ' + fn(m.totalCost) + ' · 부가세 ' + fn(m.payableVat) + '</div>' +
       '</div>';
     }
-    $("calcOut").innerHTML = box("ss", "naver", ss, "스마트스토어") + box("cp", "coupang", cp, "쿠팡") +
-      '<div style="grid-column:1 / -1;font-size:11.5px;color:var(--sub);font-weight:600">' +
+    var noCost = (stone + wood) === 0;
+    $("calcOut").innerHTML = box("naver", ss, "스마트스토어") + box("coupang", cp, "쿠팡") +
+      '<div class="calc-hint">' +
         esc(name || "직접 입력") + ' · 총원가 ' + fw(ss.totalCost) + ' (돌 ' + fn(stone) + ' + 나무 ' + fn(wood) + ' + 포장 ' + fn(pack) + ')' +
+        (noCost ? '<br><b>돌·나무 원가를 넣으면 실제 이익과 원가대비 이익률까지 정확해져요.</b> (포장비만으로 계산 중)' : "") +
       '</div>';
   }
 
