@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#241F19">
-<title>천석가마 재고관리 (v3 시범 · 사무실·포천창고 2곳)</title>
-<meta name="description" content="천석가마 자연돌 회접시 네이버 17종 + 쿠팡 10종, 총 27종 재고관리. 상단 2종(P01·P02)은 사무실·포천창고 2곳 분리 시범, 나머지는 기존 단일 재고. 출고 -1·창고 보충·챙길 목록 복사, CSV 내보내기를 지원합니다.">
+<title>천석가마 통합관리 · 재고 27종 · 돌·나무 자재 · 마진·부가세</title>
+<meta name="description" content="천석가마 자연돌 회접시 27종 재고관리(P01·P02 사무실·포천창고 분리) + 돌 속판·나무 밑판 분리 자재 재고 + 엑셀 마진계산표와 같은 채널별 마진율·납부예정 부가세 계산. 출고 −1·창고 보충·CSV 내보내기를 지원합니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -41,6 +41,7 @@
   a{color:inherit}
   .wrap{padding-bottom:60px}
   main{max-width:1180px;margin:0 auto;padding:16px 14px 0}
+  .hidden{display:none !important}
 
   /* ── HEADER ───────────────────────────── */
   header.hero{
@@ -76,7 +77,7 @@
     font-size:11px;font-weight:700;letter-spacing:-0.01em;color:#2A241D;
     background:#E7D2AF;border-radius:999px;padding:3px 9px;
   }
-  .hero-desc{margin:12px 0 0;font-size:13px;line-height:1.6;color:#CDBFA9;max-width:640px}
+  .hero-desc{margin:12px 0 0;font-size:13px;line-height:1.6;color:#CDBFA9;max-width:680px}
   .hero-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
   .btn{
     appearance:none;cursor:pointer;border:1px solid var(--line);background:var(--card);
@@ -91,12 +92,35 @@
   .btn-ghost-dark:hover{background:rgba(255,255,255,.12)}
   .btn-sm{padding:7px 11px;font-size:12.5px;border-radius:9px}
   .btn-danger{color:var(--bad);border-color:#EBD3CC;background:#FFF9F7}
+  .btn:disabled{opacity:.5;cursor:default;box-shadow:none;transform:none}
   .note-badge{
     display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
     color:#E6D8C2;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
     border-radius:999px;padding:5px 10px;
   }
   .note-badge .dot{width:6px;height:6px;border-radius:50%;background:#8FD3A8;flex:0 0 6px}
+
+  /* ── TAB BAR ──────────────────────────── */
+  .tabbar{
+    position:sticky;top:0;z-index:30;
+    background:rgba(246,242,234,.95);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .tabbar-inner{
+    max-width:1180px;margin:0 auto;display:flex;gap:6px;
+    padding:8px 14px;overflow-x:auto;scrollbar-width:none;
+  }
+  .tabbar-inner::-webkit-scrollbar{display:none}
+  .tab-btn{
+    flex:0 0 auto;appearance:none;cursor:pointer;white-space:nowrap;
+    border:1px solid var(--line);background:var(--card);color:var(--ink2);
+    border-radius:999px;padding:8px 13px;font-size:13px;font-weight:800;
+    display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,border-color .15s;
+  }
+  .tab-btn .n{font-size:11px;font-weight:800;color:var(--sub);background:var(--gray-bg);border-radius:999px;padding:1px 6px}
+  .tab-btn[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#F8F3E9}
+  .tab-btn[aria-selected="true"] .n{background:rgba(255,255,255,.16);color:#E7D2AF}
+  .tab-btn:focus-visible{outline:3px solid rgba(201,168,122,.5);outline-offset:2px}
 
   /* ── MAIN ─────────────────────────────── */
 
@@ -159,6 +183,8 @@
   .grid{display:grid;grid-template-columns:1fr;gap:10px}
   @media(min-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
   @media(min-width:1120px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .grid-2{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+  @media(min-width:900px){.grid-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
   .item{
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:var(--shadow);padding:13px 14px 12px;display:flex;flex-direction:column;gap:9px;
@@ -183,6 +209,8 @@
     width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px;line-height:1;display:grid;place-items:center;
   }
   .icon-btn:hover{background:var(--bad-bg);color:var(--bad);border-color:#EFD3CB}
+  .icon-btn.tog{font-size:12px;color:var(--bronze)}
+  .icon-btn.tog:hover{background:var(--bronze-bg);color:var(--bronze);border-color:#E4D1B4}
 
   .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
   .tag{
@@ -221,6 +249,7 @@
   .b-warn{color:var(--warn);background:var(--warn-bg)}
   .b-bad{color:var(--bad);background:var(--bad-bg)}
   .b-gray{color:var(--sub);background:var(--gray-bg)}
+  .b-bronze{color:var(--bronze);background:var(--bronze-bg)}
   .badge .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
   /* channel badges */
   .ch{font-size:10.5px;font-weight:800;border-radius:5px;padding:2px 6px;white-space:nowrap;letter-spacing:-0.01em}
@@ -307,6 +336,111 @@
   .chip-pickup[aria-pressed="true"]{background:linear-gradient(160deg,#C79A63,#9C6C3B);border-color:transparent;color:#FFF8EC}
   .chip-pickup[aria-pressed="true"] .n{color:#F3E3C8}
 
+  /* ── 자재 연결 줄 (상품 카드) ───────────── */
+  .matline{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+    padding:6px 8px;border-radius:9px;background:#F7F1E4;border:1px dashed #E2D2B4;
+    font-size:11.5px;color:#6B5A44;font-weight:700;
+  }
+  .matline-label{font-weight:800;color:var(--bronze);white-space:nowrap}
+  .matline-qty{color:var(--sub);font-weight:700;font-variant-numeric:tabular-nums}
+  .matline .btn-sm{margin-left:auto;padding:4px 8px;font-size:11.5px;border-radius:7px;background:#FFFDF8}
+
+  /* ── 자재 탭 ──────────────────────────── */
+  .sale-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  @media(min-width:700px){.sale-grid{grid-template-columns:1.4fr 1fr .7fr 1.4fr}}
+  .field label{display:block;font-size:11.5px;font-weight:700;color:var(--sub);margin-bottom:4px}
+  .field input,.field select{
+    width:100%;border:1px solid var(--line);border-radius:10px;background:#FBF7F0;
+    padding:9px 11px;font-size:13.5px;outline:none;
+  }
+  .field input:focus,.field select:focus{border-color:#C9A87A;background:#FFF6E8;box-shadow:0 0 0 3px rgba(201,168,122,.16)}
+  .sale-preview{
+    margin-top:10px;font-size:12px;font-weight:600;color:var(--ink2);
+    background:#F7F1E4;border:1px solid #E9DCC4;border-radius:10px;padding:8px 11px;line-height:1.6;
+  }
+  .sale-preview b{color:var(--bronze);font-weight:800}
+  .warn-txt{color:var(--bad);font-weight:800}
+  .mlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .mrow{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;box-shadow:var(--shadow);
+  }
+  .mrow.is-low{border-color:#EBD3AC;background:#FFFCF4}
+  .mrow-main{min-width:0;flex:1 1 auto}
+  .mrow-name{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.4}
+  .mrow-sub{font-size:11.5px;color:var(--sub);margin-top:2px;font-weight:600;line-height:1.5}
+  .mrow-ctrl{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+  @media(max-width:430px){
+    .mrow{flex-wrap:wrap}
+    .mrow-ctrl{width:100%;justify-content:flex-end}
+  }
+  .qnum{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;min-width:30px;text-align:right;letter-spacing:-.03em}
+  .qnum small{font-size:10.5px;color:var(--sub);margin-left:2px;font-weight:700}
+  .mini{
+    width:66px;height:26px;border:1px solid var(--line);border-radius:7px;background:#FFFDF8;
+    text-align:right;font-size:11.5px;font-weight:700;outline:none;font-variant-numeric:tabular-nums;
+    padding:0 5px;-moz-appearance:textfield;
+  }
+  .mini::-webkit-outer-spin-button,.mini::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .mini:focus{border-color:#C9A87A;background:#FFF6E8}
+  .logrow{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 12px;
+  }
+  .logrow .t{font-size:13px;font-weight:800;line-height:1.4}
+  .logrow .s{font-size:11.5px;color:var(--sub);font-weight:600;margin-top:1px}
+  .logrow .p{font-size:12.5px;font-weight:800;color:var(--ok);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  /* ── 마진 탭 ──────────────────────────── */
+  .cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  @media(min-width:760px){.cfg-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .hint-line{
+    margin-top:10px;padding-top:9px;border-top:1px dashed var(--line2);
+    font-size:11.5px;color:var(--sub);line-height:1.7;
+  }
+  .hint-line b{color:var(--ink2)}
+  .chgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .chbox{border:1px solid var(--line2);background:#FBF7F0;border-radius:11px;padding:8px 9px;min-width:0}
+  .chbox-h{font-size:10.5px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:5px;letter-spacing:-.01em}
+  .chbox-h .cdot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+  .cdot.naver{background:#03C75A}
+  .cdot.coupang{background:#E53935}
+  .chbox-p{font-size:12px;font-weight:800;color:var(--ink);margin-top:3px;font-variant-numeric:tabular-nums}
+  .chbox-profit{font-size:14.5px;font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .chbox-rate{font-size:10.8px;color:var(--sub);font-weight:700;margin-top:1px}
+  .chbox-vat{font-size:10.5px;color:var(--sub);font-weight:600;margin-top:4px;border-top:1px dashed var(--line);padding-top:3px}
+  .detail{padding-top:9px;border-top:1px dashed var(--line2);display:flex;flex-direction:column;gap:9px}
+  .dfields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(min-width:520px){.dfields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .dfields .dfull{grid-column:1 / -1}
+  .dfields label{display:block;font-size:10.8px;font-weight:700;color:var(--sub);margin-bottom:3px}
+  .dfields input{
+    width:100%;border:1px solid var(--line);border-radius:8px;background:#FBF7F0;
+    padding:7px 9px;font-size:13px;font-weight:700;outline:none;text-align:right;font-variant-numeric:tabular-nums;
+  }
+  .dfields input:focus{border-color:#C9A87A;background:#FFF6E8}
+  .vattbl{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:2px 8px;font-size:11.3px;font-weight:700;font-variant-numeric:tabular-nums}
+  .vattbl > div{padding:2px 0;color:var(--ink2)}
+  .vattbl > div:nth-child(3n+2),.vattbl > div:nth-child(3n){text-align:right}
+  .vattbl .vh{font-size:10.5px;font-weight:800;color:var(--sub);border-bottom:1px solid var(--line)}
+  .vattbl .sum{color:var(--ink);font-weight:800;border-top:1px dashed var(--line);padding-top:3px}
+  .tiny{font-size:11.5px;color:var(--sub);line-height:1.65;margin:0 0 8px}
+  .linklist{display:flex;flex-direction:column;gap:5px;max-height:420px;overflow:auto;padding-right:2px}
+  .linkrow{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line2)}
+  .linkrow:last-child{border-bottom:none}
+  .linkrow .code{margin-top:0}
+  .linkname{font-size:12.3px;font-weight:700;color:var(--ink2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .linkrow select{
+    grid-column:1 / -1;width:100%;border:1px solid var(--line);border-radius:8px;background:#FBF7F0;
+    padding:6px 9px;font-size:12px;font-weight:700;outline:none;
+  }
+  @media(min-width:640px){
+    .linkrow{grid-template-columns:auto 1fr 240px}
+    .linkrow select{grid-column:auto}
+  }
+
   /* empty */
   .empty{
     background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);
@@ -345,13 +479,11 @@
   .dlg-head .x{appearance:none;border:0;background:transparent;font-size:22px;line-height:1;color:var(--sub);cursor:pointer;width:32px;height:32px;border-radius:8px}
   .dlg-head .x:hover{background:#F2ECE1}
   .dlg-body{padding:14px 18px;display:flex;flex-direction:column;gap:11px;overflow:auto;max-height:calc(88vh - 140px)}
-  .field label{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:4px}
-  .field input,.field select,.field textarea{
+  .field textarea{
     width:100%;border:1px solid var(--line);border-radius:10px;background:#FBF7F0;
-    padding:9px 11px;font-size:14px;outline:none;
+    padding:9px 11px;font-size:14px;outline:none;resize:vertical;min-height:56px;
   }
-  .field textarea{resize:vertical;min-height:56px}
-  .field input:focus,.field select:focus,.field textarea:focus{border-color:#C9A87A;background:#FFF6E8;box-shadow:0 0 0 3px rgba(201,168,122,.16)}
+  .field textarea:focus{border-color:#C9A87A;background:#FFF6E8;box-shadow:0 0 0 3px rgba(201,168,122,.16)}
   .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .dlg-foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid var(--line2);background:#FCF8F2;border-radius:0 0 18px 18px}
   .req{color:var(--bad);margin-left:2px}
@@ -381,10 +513,10 @@
         <div class="seal" aria-hidden="true">石</div>
         <div class="brand-text">
           <div class="shop">천석가마 · 네이버 · 쿠팡</div>
-          <h1>재고관리 <span class="sub-badge">v3 시범</span></h1>
+          <h1>통합관리 <span class="sub-badge">v4 재고 + 자재 + 마진</span></h1>
         </div>
       </div>
-      <p class="hero-desc">맨 위 <b>P01·P02 두 상품만</b> ‘사무실 + 포천창고’ 2곳으로 나눠 관리하는 시범 버전이에요. 사무실에서 출고하고, 모자라면 창고에서 한 번에 보충하세요. 나머지 25종은 기존처럼 재고 한 칸으로 그대로 쓰시면 됩니다.</p>
+      <p class="hero-desc">상품 <b>27종 재고</b>(맨 위 P01·P02는 사무실·포천창고 2곳)에 <b>돌 속판·나무 밑판 자재 재고</b>와 <b>채널별 마진·부가세 계산</b>을 한 페이지에 합쳤어요. 아래 탭으로 오가며 쓰시면 됩니다.</p>
       <div class="hero-actions">
         <a class="btn btn-gold" href="https://smartstore.naver.com/cheonseock" target="_blank" rel="noopener">네이버 스마트스토어 ↗</a>
         <a class="btn btn-ghost-dark" href="https://shop.coupang.com/A01146071" target="_blank" rel="noopener">쿠팡 스토어 ↗</a>
@@ -394,74 +526,269 @@
     </div>
   </header>
 
-  <main>
-    <!-- 요약 -->
-    <section class="summary" aria-label="재고 요약">
-      <div class="stat">
-        <div class="k">전체 상품</div>
-        <div class="v" id="sTotal">27<small>종</small></div>
-        <div class="d" id="sTotalD">네이버 12 · 쿠팡 10 · 공통 5</div>
-      </div>
-      <div class="stat">
-        <div class="k">판매중 / 품절</div>
-        <div class="v" id="sStore">26<small>/ 1</small></div>
-        <div class="d">스토어 표시 상태 기준</div>
-      </div>
-      <div class="stat warn" id="sLowCard">
-        <div class="k">재고 부족</div>
-        <div class="v" id="sLow">0<small>종</small></div>
-        <div class="d" id="sLowD">안전재고 이하 · 품절 포함</div>
-      </div>
-      <div class="stat">
-        <div class="k">총 재고 수량</div>
-        <div class="v" id="sStock">0<small>개</small></div>
-        <div class="d" id="sStockD">재고 미확인 26종</div>
-      </div>
-    </section>
+  <nav class="tabbar" aria-label="화면 전환">
+    <div class="tabbar-inner" role="tablist">
+      <button class="tab-btn" type="button" role="tab" aria-selected="true" data-tab="products">📦 상품 재고 <span class="n" id="tabNProduct">27</span></button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="materials">🪵 돌·나무 자재 <span class="n">30</span></button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="margin">💰 마진·부가세 <span class="n">20</span></button>
+    </div>
+  </nav>
 
-    <!-- 검색·필터 -->
-    <section class="toolbar" aria-label="검색과 필터">
-      <div class="search-row">
-        <div class="search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input id="q" type="search" placeholder="상품명·카테고리·메모 검색" autocomplete="off" aria-label="상품 검색">
-          <button class="clear" id="qClear" type="button" aria-label="검색어 지우기">×</button>
+  <main>
+    <!-- ══════════ 탭 1: 상품 재고 ══════════ -->
+    <section id="panel-products" class="tabpanel" aria-label="상품 재고">
+      <!-- 요약 -->
+      <section class="summary" aria-label="재고 요약">
+        <div class="stat">
+          <div class="k">전체 상품</div>
+          <div class="v" id="sTotal">27<small>종</small></div>
+          <div class="d" id="sTotalD">네이버 12 · 쿠팡 10 · 공통 5</div>
+        </div>
+        <div class="stat">
+          <div class="k">판매중 / 품절</div>
+          <div class="v" id="sStore">26<small>/ 1</small></div>
+          <div class="d">스토어 표시 상태 기준</div>
+        </div>
+        <div class="stat warn" id="sLowCard">
+          <div class="k">재고 부족</div>
+          <div class="v" id="sLow">0<small>종</small></div>
+          <div class="d" id="sLowD">안전재고 이하 · 품절 포함</div>
+        </div>
+        <div class="stat">
+          <div class="k">총 재고 수량</div>
+          <div class="v" id="sStock">0<small>개</small></div>
+          <div class="d" id="sStockD">재고 미확인 26종</div>
+        </div>
+      </section>
+
+      <!-- 검색·필터 -->
+      <section class="toolbar" aria-label="검색과 필터">
+        <div class="search-row">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="q" type="search" placeholder="상품명·카테고리·메모 검색" autocomplete="off" aria-label="상품 검색">
+            <button class="clear" id="qClear" type="button" aria-label="검색어 지우기">×</button>
+          </div>
+        </div>
+        <div class="chip-row">
+          <span class="rowlabel">분류</span>
+          <div class="chips" id="chips" role="group" aria-label="카테고리 필터"></div>
+        </div>
+        <div class="chip-row">
+          <span class="rowlabel">채널</span>
+          <div class="chips" id="chChips" role="group" aria-label="판매 채널 필터"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-sm" type="button" id="addBtn">+ 상품/옵션 추가</button>
+          <button class="btn btn-sm" type="button" id="csvBtn">CSV 내보내기</button>
+          <button class="btn btn-sm" type="button" id="pickupCopy">🚚 챙길 목록 복사</button>
+          <button class="btn btn-sm btn-danger" type="button" id="resetBtn">초기화</button>
+          <span class="spacer"></span>
+          <span class="saved" id="savedAt"><span class="dot"></span>자동 저장 켜짐</span>
+        </div>
+      </section>
+
+      <div class="list-head">
+        <h2>상품 목록 <span class="cnt" id="listCnt">27</span></h2>
+        <span class="hint">시범: 상단 P01·P02만 사무실·창고 2곳 · 나머지는 기존 1칸</span>
+      </div>
+
+      <div class="grid" id="list"></div>
+
+      <div class="foot">
+        <b>탭 안내</b> · 📦 <b>상품 재고</b>는 기존 그대로 27종입니다. 🪵 <b>돌·나무 자재</b>에서 돌 속판 20종과 나무 밑판 10종을 따로 관리하고, 세트로 출고하면 돌과 나무가 함께 빠져요. 💰 <b>마진·부가세</b>는 엑셀 마진계산표와 같은 식(매출VAT − 매입VAT − 수수료VAT)으로 채널별 실제 이익·마진율·원가 대비 이익률을 계산합니다.<br>
+        <b>시범 안내</b> · 맨 위 <b>P01·P02 2종만</b> 사무실(출고용)·포천창고(보관용) 두 칸으로 나눠 관리합니다. 카드에서 <b>출고 −1</b>로 사무실 재고를 빼고, 사무실이 최소 기준보다 적어지면 <b>창고 보충 N개</b> 표시가 뜹니다. 그때 <b>사무실로 +N 보충</b>을 누르면 창고에서 빠지면서 사무실로 한 번에 넘어가요. <b>🚚 창고에서 챙길 것</b>을 누르면 지금 챙겨올 것만 모아 보여주고, <b>챙길 목록 복사</b>로 카톡에 붙여넣을 수 있어요.<br>
+        <b>저장 안내</b> · 상품 27종은 이 브라우저(localStorage · v3)에, 자재·마진 설정은 같은 브라우저의 별도 칸에 저장됩니다. 기존 v2에 입력해 둔 재고·메모·상태는 그대로 이어받고, v2 기록은 지우지 않고 남겨 둡니다. 다른 기기나 직원과 함께 쓰려면 <b>CSV 내보내기</b>로 백업하세요.<br>
+        재고 수량이 비어 있으면 <b>미확인</b>, 0이면 <b>품절</b>, 안전재고(사무실 최소 기준) 이하이면 <b>부족</b>으로 바뀝니다.
+        <div class="foot-actions">
+          <button class="btn btn-sm" type="button" id="addBtn2">+ 상품/옵션 추가</button>
+          <button class="btn btn-sm" type="button" id="csvBtn2">CSV 내보내기</button>
         </div>
       </div>
-      <div class="chip-row">
-        <span class="rowlabel">분류</span>
-        <div class="chips" id="chips" role="group" aria-label="카테고리 필터"></div>
+    </section>
+
+    <!-- ══════════ 탭 2: 돌·나무 자재 ══════════ -->
+    <section id="panel-materials" class="tabpanel hidden" aria-label="돌·나무 자재 재고">
+      <section class="summary" aria-label="자재 요약">
+        <div class="stat">
+          <div class="k">돌 속판</div>
+          <div class="v" id="mStone">0<small>개</small></div>
+          <div class="d" id="mStoneD">20종 합계</div>
+        </div>
+        <div class="stat">
+          <div class="k">나무 밑판</div>
+          <div class="v" id="mWood">0<small>개</small></div>
+          <div class="d" id="mWoodD">10종 합계</div>
+        </div>
+        <div class="stat">
+          <div class="k">출고 가능 세트</div>
+          <div class="v" id="mSets">0<small>세트</small></div>
+          <div class="d" id="mSetsD">돌·나무 중 적은 수량</div>
+        </div>
+        <div class="stat warn" id="mLowCard">
+          <div class="k">부족 품목</div>
+          <div class="v" id="mLow">0<small>종</small></div>
+          <div class="d" id="mLowD">안전재고 이하</div>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="세트 출고">
+        <div class="list-head" style="margin:0 0 9px">
+          <h2>세트 출고 <span class="cnt">돌 + 나무 동시 차감</span></h2>
+          <span class="hint">원형·사각 나무 밑판은 볼록/평면 세트가 함께 씁니다</span>
+        </div>
+        <div class="sale-grid">
+          <div class="field">
+            <label for="saleSet">세트 (20종)</label>
+            <select id="saleSet"></select>
+          </div>
+          <div class="field">
+            <label for="saleCh">판매 채널</label>
+            <select id="saleCh">
+              <option value="smartstore">스마트스토어</option>
+              <option value="coupang">쿠팡</option>
+              <option value="direct">도매·직거래</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="saleQty">수량 (세트)</label>
+            <input id="saleQty" type="number" min="1" value="1" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="saleMemo">메모 (선택)</label>
+            <input id="saleMemo" type="text" placeholder="예: 김OO 주문">
+          </div>
+        </div>
+        <div class="sale-preview" id="salePreview"></div>
+        <div class="actions" style="border-top:0;padding-top:8px">
+          <button class="btn btn-gold" type="button" id="saleGo">출고 기록 · 돌 + 나무 차감</button>
+          <span class="spacer"></span>
+          <button class="btn btn-sm" type="button" id="matCsv">자재 CSV</button>
+          <button class="btn btn-sm btn-danger" type="button" id="matReset">자재 초기화</button>
+        </div>
+      </section>
+
+      <div class="chip-row" style="margin-top:14px">
+        <span class="rowlabel">보기</span>
+        <div class="chips" id="matChips">
+          <button class="chip" type="button" data-view="set" aria-pressed="true">세트 20</button>
+          <button class="chip" type="button" data-view="stone" aria-pressed="false">돌 속판 20</button>
+          <button class="chip" type="button" data-view="wood" aria-pressed="false">나무 밑판 10</button>
+          <button class="chip" type="button" data-view="log" aria-pressed="false">입출고 이력</button>
+        </div>
       </div>
-      <div class="chip-row">
-        <span class="rowlabel">채널</span>
-        <div class="chips" id="chChips" role="group" aria-label="판매 채널 필터"></div>
-      </div>
-      <div class="actions">
-        <button class="btn btn-sm" type="button" id="addBtn">+ 상품/옵션 추가</button>
-        <button class="btn btn-sm" type="button" id="csvBtn">CSV 내보내기</button>
-        <button class="btn btn-sm" type="button" id="pickupCopy">🚚 챙길 목록 복사</button>
-        <button class="btn btn-sm btn-danger" type="button" id="resetBtn">초기화</button>
-        <span class="spacer"></span>
-        <span class="saved" id="savedAt"><span class="dot"></span>자동 저장 켜짐</span>
+
+      <div class="mlist" id="matList"></div>
+
+      <div class="foot">
+        <b>자재 안내</b> · 세트 하나에 <b>돌 속판 1개 + 나무 밑판 1개</b>가 들어갑니다. 같은 규격의 원형·사각 나무 밑판은 <b>볼록/평면 세트가 함께</b> 쓰기 때문에, 한쪽을 팔면 다른 쪽 출고 가능 수량도 같이 줄어요. 그래서 <b>출고 가능 세트 = 돌 재고와 나무 재고 중 적은 쪽</b>입니다. 출고 기록은 아래 <b>입출고 이력</b>에 남고, 잘못 눌렀을 때는 알림의 <b>되돌리기</b>로 되돌릴 수 있어요.<br>
+        <b>원가</b> · 돌 속판 원가·나무 밑판 원가는 여기서 바로 고칠 수 있고, 고친 값이 💰 마진·부가세 계산에 그대로 쓰입니다. 포장비 200원은 엑셀 기준입니다.
       </div>
     </section>
 
-    <div class="list-head">
-      <h2>상품 목록 <span class="cnt" id="listCnt">27</span></h2>
-      <span class="hint">시범: 상단 P01·P02만 사무실·창고 2곳 · 나머지는 기존 1칸</span>
-    </div>
+    <!-- ══════════ 탭 3: 마진·부가세 ══════════ -->
+    <section id="panel-margin" class="tabpanel hidden" aria-label="마진·부가세 계산">
+      <section class="toolbar" aria-label="채널 설정">
+        <div class="list-head" style="margin:0 0 9px">
+          <h2>채널 설정 <span class="cnt">VAT 포함 기준</span></h2>
+          <span class="hint">엑셀 기준 10.8% · 실제 계약 수수료율로 고쳐 쓰세요</span>
+        </div>
+        <div class="cfg-grid">
+          <div class="field">
+            <label for="cfg-ss-fee">스마트스토어 수수료율 (%)</label>
+            <input type="number" step="0.1" min="0" id="cfg-ss-fee" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="cfg-cp-fee">쿠팡 수수료율 (%)</label>
+            <input type="number" step="0.1" min="0" id="cfg-cp-fee" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="cfg-ss-ship">스마트스토어 배송비 (원)</label>
+            <input type="number" step="100" min="0" id="cfg-ss-ship" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="cfg-cp-ship">쿠팡 배송비 (원)</label>
+            <input type="number" step="100" min="0" id="cfg-cp-ship" inputmode="numeric">
+          </div>
+        </div>
+        <div class="hint-line">
+          엑셀 마진계산표와 같은 식입니다 · <b>공급가 = 판매가 ÷ 1.1</b> · <b>납부예정 부가세 = 매출VAT − 매입VAT − 수수료VAT</b> · <b>실제 이익 = 판매가 − 총원가(돌+나무+포장) − 수수료 − 배송비 − 납부 VAT</b> · 모든 원가·수수료가 VAT 포함이고 전액 공제된다는 가정입니다(광고비·반품·인건비 등은 미포함).
+        </div>
+      </section>
 
-    <div class="grid" id="list"></div>
+      <section class="summary" id="marginSummary" aria-label="마진 요약">
+        <div class="stat"><div class="k">스마트스토어 평균 마진율</div><div class="v" id="mgSsAvg">0<small>%</small></div><div class="d" id="mgSsAvgD">20종 평균</div></div>
+        <div class="stat"><div class="k">쿠팡 평균 마진율</div><div class="v" id="mgCpAvg">0<small>%</small></div><div class="d" id="mgCpAvgD">20종 평균</div></div>
+        <div class="stat"><div class="k">세트 평균 실제 이익</div><div class="v" id="mgAvgProfit">0<small>원</small></div><div class="d" id="mgAvgProfitD">스마트스토어 기준</div></div>
+        <div class="stat"><div class="k">납부예정 VAT 합계</div><div class="v" id="mgVat">0<small>원</small></div><div class="d" id="mgVatD">20세트 1개씩 판매 시 · 스마트스토어</div></div>
+      </section>
 
-    <div class="foot">
-      <b>시범 안내</b> · 맨 위 <b>P01·P02 2종만</b> 사무실(출고용)·포천창고(보관용) 두 칸으로 나눠 관리합니다. 카드에서 <b>출고 −1</b>로 사무실 재고를 빼고, 사무실이 최소 기준보다 적어지면 <b>창고 보충 N개</b> 표시가 뜹니다. 그때 <b>사무실로 +N 보충</b>을 누르면 창고에서 빠지면서 사무실로 한 번에 넘어가요. <b>🚚 창고에서 챙길 것</b>을 누르면 지금 챙겨올 것만 모아 보여주고, <b>챙길 목록 복사</b>로 카톡에 붙여넣을 수 있어요. 나머지 P03~P27은 예전처럼 한 칸(재고·안전재고)이고, 두 형태를 나란히 비교해 보세요.<br>
-      <b>저장 안내</b> · 지금은 이 브라우저(localStorage · v3)에만 저장됩니다. 기존 v2에 입력해 둔 재고·메모·상태는 그대로 이어받고, v2 기록은 지우지 않고 남겨 둡니다. 다른 기기나 직원과 함께 쓰려면 <b>CSV 내보내기</b>로 백업하고, 다음 단계에서 구글 시트 연동을 붙이면 됩니다.<br>
-      재고 수량이 비어 있으면 <b>미확인</b>, 0이면 <b>품절</b>, 안전재고(사무실 최소 기준) 이하이면 <b>부족</b>으로 바뀝니다.
-      <div class="foot-actions">
-        <button class="btn btn-sm" type="button" id="addBtn2">+ 상품/옵션 추가</button>
-        <button class="btn btn-sm" type="button" id="csvBtn2">CSV 내보내기</button>
+      <div class="chip-row" style="margin-top:14px">
+        <span class="rowlabel">분류</span>
+        <div class="chips" id="marginChips">
+          <button class="chip" type="button" data-cat="all" aria-pressed="true">전체 20</button>
+          <button class="chip" type="button" data-cat="원형볼록" aria-pressed="false">원형볼록세트</button>
+          <button class="chip" type="button" data-cat="원형평면" aria-pressed="false">원형평면세트</button>
+          <button class="chip" type="button" data-cat="사각볼록" aria-pressed="false">사각볼록세트</button>
+          <button class="chip" type="button" data-cat="사각평면" aria-pressed="false">사각평면세트</button>
+        </div>
       </div>
-    </div>
+
+      <div class="grid-2" id="skuGrid"></div>
+
+      <section class="toolbar" aria-label="직접 계산">
+        <div class="list-head" style="margin:0 0 9px">
+          <h2>직접 계산 <span class="cnt">단품·봉·도마</span></h2>
+          <span class="hint">엑셀에 없는 상품도 원가만 넣으면 바로 계산돼요</span>
+        </div>
+        <div class="field" style="margin-bottom:9px">
+          <label for="calcPick">상품에서 불러오기 (27종)</label>
+          <select id="calcPick"><option value="">— 직접 입력 —</option></select>
+        </div>
+        <div class="cfg-grid">
+          <div class="field">
+            <label for="calcName">품목명</label>
+            <input id="calcName" type="text" placeholder="예: 참치 너울 사각도마 1호">
+          </div>
+          <div class="field">
+            <label for="calcPrice">판매가 (원)</label>
+            <input id="calcPrice" type="number" min="0" step="100" inputmode="numeric" value="0">
+          </div>
+          <div class="field">
+            <label for="calcStone">돌 원가 (원)</label>
+            <input id="calcStone" type="number" min="0" step="100" inputmode="numeric" value="0">
+          </div>
+          <div class="field">
+            <label for="calcWood">나무 원가 (원)</label>
+            <input id="calcWood" type="number" min="0" step="100" inputmode="numeric" value="0">
+          </div>
+          <div class="field">
+            <label for="calcPack">포장비 (원)</label>
+            <input id="calcPack" type="number" min="0" step="100" inputmode="numeric" value="200">
+          </div>
+        </div>
+        <div class="chgrid" id="calcOut" style="margin-top:10px"></div>
+      </section>
+
+      <section class="toolbar" aria-label="상품과 세트 연결">
+        <div class="list-head" style="margin:0 0 6px">
+          <h2>상품 ↔ 세트 연결 <span class="cnt">27종</span></h2>
+          <span class="hint">연결하면 상품 카드에 마진 배지와 ‘자재 −1’ 버튼이 붙습니다</span>
+        </div>
+        <p class="tiny">규격·가격이 맞는 것만 미리 연결해 두었습니다. <b>세트(돌+나무)</b>는 완제품 세트, <b>돌만</b>은 상판단품처럼 돌 속판만 쓰는 상품입니다. 다르게 연결하거나 새로 연결하려면 여기서 바꾸면 상품 카드에 바로 반영됩니다.</p>
+        <div class="linklist" id="linkList"></div>
+        <div class="actions" style="border-top:0;padding-top:8px">
+          <button class="btn btn-sm" type="button" id="marginCsv">마진표 CSV</button>
+          <span class="spacer"></span>
+          <span class="hint" style="font-size:11.5px;color:var(--sub)">단위: 원 · 마진율은 판매가 대비, 원가대비는 총원가 대비</span>
+        </div>
+      </section>
+
+      <div class="foot">
+        <b>계산 기준</b> · 돌 원가·나무 원가·포장비·판매가는 모두 <b>VAT 포함</b> 금액입니다. 수수료도 VAT 포함으로 보고 수수료 VAT를 매입처럼 공제했습니다(엑셀 가정과 동일). 실제 정산서의 수수료가 VAT 별도라면 수수료율을 조금 낮춰 넣거나 식을 바꿔야 합니다.<br>
+        <b>지표</b> · <b>마진율</b>은 판매가 대비 실제 이익(엑셀 ‘판매가 대비 이익률’), <b>원가대비</b>는 총원가 대비 실제 이익(엑셀 ‘원가 대비 이익률’)입니다. 법인·소득세, 광고비, 인건비, 임대료는 들어 있지 않아요.
+      </div>
+    </section>
   </main>
 </div>
 
@@ -551,6 +878,7 @@
   const KEY = "cheonseok-inventory-v3";
   const OLD_KEY = "cheonseok-inventory-v2";
   const V1_KEY = "cheonseok-inventory-v1";
+  const MAT_KEY = "cheonseok-material-v1";
   const SPLIT_CODES = ["P01","P02"];
   const SPLIT_DEFAULTS = {
     P01:{office:2, officeMin:5, warehouse:18},
@@ -590,6 +918,56 @@
     {code:"P27", short:"약돌 사시미봉 평면봉 2호", full:"천석가마 약돌 사시미봉 평면봉 2호", cat:"약돌·봉", ch:"coupang", price:7400, list:null, store:"판매중", stock:null, safety:5, memo:"", cp:"", url:COUPANG}
   ];
 
+  /* ── 돌·나무 자재 (엑셀 마진계산표 기준) ── */
+  const WOODS = [
+    {id:"w_r1", name:"원형 목기 1호", shape:"원형", cost:8000,  qty:20, min:5},
+    {id:"w_r2", name:"원형 목기 2호", shape:"원형", cost:9500,  qty:20, min:5},
+    {id:"w_r3", name:"원형 목기 3호", shape:"원형", cost:11500, qty:20, min:5},
+    {id:"w_r4", name:"원형 목기 4호", shape:"원형", cost:14000, qty:15, min:5},
+    {id:"w_r5", name:"원형 목기 5호", shape:"원형", cost:16500, qty:15, min:5},
+    {id:"w_s0", name:"사각 목기 소",  shape:"사각", cost:7500,  qty:20, min:5},
+    {id:"w_s1", name:"사각 목기 1호", shape:"사각", cost:8500,  qty:20, min:5},
+    {id:"w_s2", name:"사각 목기 2호", shape:"사각", cost:10000, qty:20, min:5},
+    {id:"w_s3", name:"사각 목기 3호", shape:"사각", cost:12000, qty:15, min:5},
+    {id:"w_s4", name:"사각 목기 4호", shape:"사각", cost:14000, qty:15, min:5}
+  ];
+
+  const SETS = [
+    {id:"rb1", cat:"원형볼록", opt:"1호", woodId:"w_r1", priceSS:42000, priceCP:42000, stoneCost:8095,  packCost:200, stoneQty:15, min:5},
+    {id:"rb2", cat:"원형볼록", opt:"2호", woodId:"w_r2", priceSS:50000, priceCP:50000, stoneCost:8705,  packCost:200, stoneQty:15, min:5},
+    {id:"rb3", cat:"원형볼록", opt:"3호", woodId:"w_r3", priceSS:58000, priceCP:58000, stoneCost:9722,  packCost:200, stoneQty:15, min:5},
+    {id:"rb4", cat:"원형볼록", opt:"4호", woodId:"w_r4", priceSS:65000, priceCP:65000, stoneCost:11132, packCost:200, stoneQty:10, min:5},
+    {id:"rb5", cat:"원형볼록", opt:"5호", woodId:"w_r5", priceSS:72000, priceCP:72000, stoneCost:12936, packCost:200, stoneQty:10, min:5},
+    {id:"rp1", cat:"원형평면", opt:"1호", woodId:"w_r1", priceSS:35000, priceCP:35000, stoneCost:3040,  packCost:200, stoneQty:15, min:5},
+    {id:"rp2", cat:"원형평면", opt:"2호", woodId:"w_r2", priceSS:42000, priceCP:42000, stoneCost:3350,  packCost:200, stoneQty:15, min:5},
+    {id:"rp3", cat:"원형평면", opt:"3호", woodId:"w_r3", priceSS:50000, priceCP:50000, stoneCost:3750,  packCost:200, stoneQty:15, min:5},
+    {id:"rp4", cat:"원형평면", opt:"4호", woodId:"w_r4", priceSS:56000, priceCP:56000, stoneCost:4260,  packCost:200, stoneQty:10, min:5},
+    {id:"rp5", cat:"원형평면", opt:"5호", woodId:"w_r5", priceSS:62000, priceCP:62000, stoneCost:4700,  packCost:200, stoneQty:10, min:5},
+    {id:"sb0", cat:"사각볼록", opt:"소",  woodId:"w_s0", priceSS:45000, priceCP:45000, stoneCost:12761, packCost:200, stoneQty:15, min:5},
+    {id:"sb1", cat:"사각볼록", opt:"1호", woodId:"w_s1", priceSS:54000, priceCP:54000, stoneCost:14172, packCost:200, stoneQty:15, min:5},
+    {id:"sb2", cat:"사각볼록", opt:"2호", woodId:"w_s2", priceSS:62000, priceCP:62000, stoneCost:16206, packCost:200, stoneQty:15, min:5},
+    {id:"sb3", cat:"사각볼록", opt:"3호", woodId:"w_s3", priceSS:70000, priceCP:70000, stoneCost:19435, packCost:200, stoneQty:10, min:5},
+    {id:"sb4", cat:"사각볼록", opt:"4호", woodId:"w_s4", priceSS:78000, priceCP:78000, stoneCost:21000, packCost:200, stoneQty:10, min:5},
+    {id:"sp0", cat:"사각평면", opt:"소",  woodId:"w_s0", priceSS:34000, priceCP:34000, stoneCost:2480,  packCost:200, stoneQty:15, min:5},
+    {id:"sp1", cat:"사각평면", opt:"1호", woodId:"w_s1", priceSS:38000, priceCP:38000, stoneCost:2630,  packCost:200, stoneQty:15, min:5},
+    {id:"sp2", cat:"사각평면", opt:"2호", woodId:"w_s2", priceSS:44000, priceCP:44000, stoneCost:3647,  packCost:200, stoneQty:15, min:5},
+    {id:"sp3", cat:"사각평면", opt:"3호", woodId:"w_s3", priceSS:52000, priceCP:52000, stoneCost:5071,  packCost:200, stoneQty:10, min:5},
+    {id:"sp4", cat:"사각평면", opt:"4호", woodId:"w_s4", priceSS:61000, priceCP:61000, stoneCost:6000,  packCost:200, stoneQty:10, min:5}
+  ];
+
+  /* 규격·가격이 확인되는 상품만 기본 연결 (나머지는 마진 탭에서 직접 연결 가능) */
+  const DEFAULT_LINKS = {
+    P01:{sku:"rb1", mode:"set",   note:"쿠팡 볼록 42,000원 = 원형볼록세트 1호"},
+    P12:{sku:"sp1", mode:"set",   note:"쿠팡 평면형 38,000원 = 사각평면세트 1호"},
+    P14:{sku:"sb0", mode:"set",   note:"쿠팡 옵션 ‘사각볼록 소 45,000원’ 기준(대표 옵션)"},
+    P18:{sku:"rp1", mode:"stone", note:"원형평면 상판단품 1호 = 돌 속판만"},
+    P19:{sku:"rp2", mode:"stone", note:"원형평면 상판단품 2호 = 돌 속판만"},
+    P20:{sku:"rp3", mode:"stone", note:"원형평면 상판단품 3호 = 돌 속판만"},
+    P21:{sku:"rb1", mode:"stone", note:"원형볼록 상판단품 1호 = 돌 속판만"},
+    P22:{sku:"rb2", mode:"stone", note:"원형볼록 상판단품 2호 = 돌 속판만"},
+    P23:{sku:"rb3", mode:"stone", note:"원형볼록 상판단품 3호 = 돌 속판만"}
+  };
+
   const FILTERS = [
     {id:"all", label:"전체", test:function(){return true;}},
     {id:"pickup", label:"🚚 창고에서 챙길 것", unit:"건", test:function(it){ return needRestock(it); }},
@@ -608,12 +986,77 @@
     {id:"both", label:"공통", test:function(it){return it.ch==="both";}}
   ];
 
+  const WOOD_DEF = {};
+  WOODS.forEach(function(w){ WOOD_DEF[w.id] = w; });
+  const SET_DEF = {};
+  SETS.forEach(function(s){ SET_DEF[s.id] = s; });
+
+  function SET_NAME(s){ return s.cat + "세트 " + s.opt; }
+  function SET_LABEL(s){ return s.cat + " " + s.opt; }
+
+  /* ── 자재 상태 ─────────────────────────── */
+  function defaultMat(){
+    var m = {wood:{}, set:{}, cfg:{ssFee:10.8, cpFee:10.8, ssShip:0, cpShip:0}, logs:[]};
+    WOODS.forEach(function(w){ m.wood[w.id] = {qty:w.qty, cost:w.cost, min:w.min}; });
+    SETS.forEach(function(s){
+      m.set[s.id] = {stoneQty:s.stoneQty, stoneCost:s.stoneCost, priceSS:s.priceSS, priceCP:s.priceCP, packCost:s.packCost, min:s.min};
+    });
+    return m;
+  }
+  function loadMat(){
+    var d = defaultMat();
+    try{
+      var raw = localStorage.getItem(MAT_KEY);
+      if(raw){
+        var s = JSON.parse(raw);
+        if(s && typeof s === "object"){
+          if(s.wood){
+            Object.keys(d.wood).forEach(function(k){
+              var v = s.wood[k];
+              if(!v) return;
+              if(v.qty !== undefined)  d.wood[k].qty  = Math.max(0, num(v.qty, d.wood[k].qty));
+              if(v.cost !== undefined) d.wood[k].cost = Math.max(0, num(v.cost, d.wood[k].cost));
+              if(v.min !== undefined)  d.wood[k].min  = Math.max(0, num(v.min, d.wood[k].min));
+            });
+          }
+          if(s.set){
+            Object.keys(d.set).forEach(function(k){
+              var v = s.set[k];
+              if(!v) return;
+              if(v.stoneQty !== undefined) d.set[k].stoneQty = Math.max(0, num(v.stoneQty, d.set[k].stoneQty));
+              if(v.stoneCost !== undefined) d.set[k].stoneCost = Math.max(0, num(v.stoneCost, d.set[k].stoneCost));
+              if(v.priceSS !== undefined) d.set[k].priceSS = Math.max(0, num(v.priceSS, d.set[k].priceSS));
+              if(v.priceCP !== undefined) d.set[k].priceCP = Math.max(0, num(v.priceCP, d.set[k].priceCP));
+              if(v.packCost !== undefined) d.set[k].packCost = Math.max(0, num(v.packCost, d.set[k].packCost));
+              if(v.min !== undefined) d.set[k].min = Math.max(0, num(v.min, d.set[k].min));
+            });
+          }
+          if(s.cfg){
+            ["ssFee","cpFee","ssShip","cpShip"].forEach(function(k){
+              if(s.cfg[k] !== undefined) d.cfg[k] = Math.max(0, num(s.cfg[k], d.cfg[k]));
+            });
+          }
+          if(Array.isArray(s.logs)) d.logs = s.logs.slice(0, 40);
+        }
+      }
+    }catch(e){}
+    return d;
+  }
+  function saveMat(){
+    try{ localStorage.setItem(MAT_KEY, JSON.stringify(mat)); }catch(e){}
+  }
+
   let state = loadState();
+  let mat = loadMat();
   let filter = "all";
   let chFilter = "all";
   let query = "";
   let lastDeleted = null;
   let toastTimer = null;
+  let currentTab = "products";
+  let matView = "set";
+  let marginCat = "all";
+  let expandedSku = null;
 
   const $ = function(id){ return document.getElementById(id); };
   const listEl = $("list");
@@ -625,6 +1068,16 @@
     if(v === null || v === undefined || v === "" || isNaN(n)) return (d === undefined ? 0 : d);
     return n;
   }
+  function fn(n){
+    var v = Math.round(num(n, 0));
+    return v.toLocaleString("ko-KR");
+  }
+  function fw(n){
+    var v = Math.round(num(n, 0));
+    return (v < 0 ? "-" : "") + Math.abs(v).toLocaleString("ko-KR") + "원";
+  }
+  function pct1(n){ return (num(n, 0) * 100).toFixed(1) + "%"; }
+
   function isSplit(it){ return !!(it && it.split); }
   function officeStock(it){
     if(isSplit(it)) return Math.max(0, num(it.office, 0));
@@ -665,6 +1118,13 @@
       it.officeMin = (it.officeMin === undefined || it.officeMin === null || it.officeMin === "") ? d.officeMin : Math.max(0, num(it.officeMin, 0));
       it.warehouse = (it.warehouse === undefined || it.warehouse === null || it.warehouse === "") ? d.warehouse : Math.max(0, num(it.warehouse, 0));
     }
+    if(it.sku === undefined){
+      var L = DEFAULT_LINKS[it.code];
+      it.sku = L ? L.sku : "";
+      it.skuMode = L ? L.mode : "";
+    }
+    if(!it.sku){ it.sku = ""; it.skuMode = ""; }
+    if(it.sku && it.skuMode !== "stone") it.skuMode = "set";
     return it;
   }
 
@@ -709,7 +1169,7 @@
           SEED.forEach(function(s){
             if(have.indexOf(s.code) === -1){ d.items.push(clone(s)); filled = true; }
           });
-          return {items:d.items, updatedAt:d.updatedAt || null, migrated:filled ? "fill" : null};
+          return {items:d.items.map(normalize), updatedAt:d.updatedAt || null, migrated:filled ? "fill" : null};
         }
       }
       var v2raw = localStorage.getItem(OLD_KEY);
@@ -726,9 +1186,9 @@
           return {items: mergeFrom(d1), updatedAt:d1.updatedAt || null, migrated:"v1"};
         }
       }
-      return {items: clone(SEED), updatedAt:null, migrated:null};
+      return {items: clone(SEED).map(normalize), updatedAt:null, migrated:null};
     }catch(e){
-      return {items: clone(SEED), updatedAt:null, migrated:null};
+      return {items: clone(SEED).map(normalize), updatedAt:null, migrated:null};
     }
   }
 
@@ -802,6 +1262,8 @@
     $("sLowCard").className = "stat" + (low ? " bad" : "");
     $("sStockD").textContent = unknown ? "재고 미확인 " + unknown + "종" : "입력된 재고 합계";
     $("sLowD").textContent = low ? "안전재고 이하 · 품절 포함" : "안전재고 이하 · 품절 포함";
+    var tn = $("tabNProduct");
+    if(tn) tn.textContent = items.length;
   }
 
   function chipHTML(f, active){
@@ -850,6 +1312,45 @@
         '<div class="side-row">' + stepperHTML(w, "wh-input", "포천창고 재고") + '</div>' +
         '<button class="btn-move" type="button" data-act="move"' + moveAttr + '>' + moveLabel + '</button>' +
       '</div>' +
+    '</div>';
+  }
+
+  /* ── 상품 ↔ 세트 연결 ──────────────────── */
+  function linkOf(it){
+    if(!it || !it.sku || !SET_DEF[it.sku]) return null;
+    return {set: SET_DEF[it.sku], mode: it.skuMode === "stone" ? "stone" : "set"};
+  }
+  function setStock(s){
+    var ms = mat.set[s.id], mw = mat.wood[s.woodId];
+    return {stone: ms.stoneQty, wood: mw.qty, cap: Math.min(ms.stoneQty, mw.qty)};
+  }
+  function productMargin(it, lk){
+    if(it.price === null || it.price === undefined || it.price === "" || !lk) return null;
+    var s = lk.set, ms = mat.set[s.id], mw = mat.wood[s.woodId];
+    var ch = it.ch === "coupang" ? "coupang" : "smartstore";
+    var m = calcMargin(it.price, ms.stoneCost, lk.mode === "set" ? mw.cost : 0, ms.packCost, ch);
+    m.channel = ch;
+    m.chName = ch === "coupang" ? "쿠팡" : "스마트스토어";
+    return m;
+  }
+
+  function matLineHTML(it){
+    var lk = linkOf(it);
+    if(!lk) return "";
+    var s = lk.set, ms = mat.set[s.id], w = WOOD_DEF[s.woodId], mw = mat.wood[w.id];
+    var stock = lk.mode === "stone" ? ms.stoneQty : Math.min(ms.stoneQty, mw.qty);
+    var m = productMargin(it, lk);
+    var badge = m
+      ? '<span class="badge b-ok" title="' + esc(m.chName + " 판매가 기준 · 이익 " + fw(m.profit)) + '">마진 ' + pct1(m.marginPrice) + '</span>'
+      : "";
+    var qtyTxt = lk.mode === "stone"
+      ? "돌 " + ms.stoneQty + "개"
+      : "돌 " + ms.stoneQty + " · 나무 " + mw.qty + " · 최대 " + stock + "세트";
+    return '<div class="matline">' +
+      '<span class="matline-label">' + (lk.mode === "stone" ? "🪨" : "🪵") + " " + esc(SET_NAME(s)) + (lk.mode === "stone" ? " 상판" : "") + '</span>' +
+      '<span class="matline-qty">' + qtyTxt + '</span>' +
+      badge +
+      '<button class="btn btn-sm" type="button" data-act="matdec"' + (stock <= 0 ? " disabled" : "") + '>자재 −1' + (lk.mode === "stone" ? "" : "세트") + '</button>' +
     '</div>';
   }
 
@@ -915,6 +1416,7 @@
         cpHTML +
         linkHTML +
       '</div>' +
+      matLineHTML(it) +
       qtyHTML +
     '</article>';
   }
@@ -939,7 +1441,440 @@
 
   function find(code){ return state.items.filter(function(i){return i.code===code;})[0]; }
 
-  /* ── events ─────────────────────────── */
+  /* ── 마진 계산 (엑셀 마진계산표와 동일) ── */
+  function calcMargin(price, stoneCost, woodCost, packCost, channel){
+    var p = num(price, 0);
+    var totalCost = num(stoneCost, 0) + num(woodCost, 0) + num(packCost, 0);
+    var feeRate = (channel === "coupang" ? num(mat.cfg.cpFee, 0) : num(mat.cfg.ssFee, 0)) / 100;
+    var ship = channel === "coupang" ? num(mat.cfg.cpShip, 0) : num(mat.cfg.ssShip, 0);
+
+    var supply = p / 1.1;
+    var salesVat = p - supply;
+    var costSupply = totalCost / 1.1;
+    var purchaseVat = totalCost - costSupply;
+    var fee = p * feeRate;
+    var feeSupply = fee / 1.1;
+    var feeVat = fee - feeSupply;
+    var shipSupply = ship / 1.1;
+    var shipVat = ship - shipSupply;
+    var payableVat = salesVat - purchaseVat - feeVat - shipVat;
+    var profit = p - totalCost - fee - ship - payableVat;
+
+    return {
+      price:p, totalCost:totalCost, fee:fee, ship:ship,
+      salesVat:salesVat, purchaseVat:purchaseVat, feeVat:feeVat, shipVat:shipVat,
+      payableVat:payableVat, profit:profit,
+      roiCost: totalCost > 0 ? profit / totalCost : 0,
+      marginPrice: p > 0 ? profit / p : 0
+    };
+  }
+
+  /* ── 탭 ────────────────────────────────── */
+  function setTab(t){
+    currentTab = t;
+    var panels = document.querySelectorAll("#panel-products, #panel-materials, #panel-margin");
+    for(var i=0;i<panels.length;i++){
+      panels[i].classList.toggle("hidden", panels[i].id !== "panel-" + t);
+    }
+    var btns = document.querySelectorAll(".tab-btn");
+    for(var j=0;j<btns.length;j++){
+      btns[j].setAttribute("aria-selected", btns[j].getAttribute("data-tab") === t ? "true" : "false");
+    }
+    $("fab").style.display = (t === "products") ? "" : "none";
+    if(t === "materials"){ renderMatAll(); }
+    if(t === "margin"){ renderMarginAll(); }
+    window.scrollTo({top:0, behavior:"auto"});
+  }
+
+  /* ── 자재 렌더 ─────────────────────────── */
+  function renderMatSummary(){
+    var st = 0, wd = 0, stCost = 0, wdCost = 0, low = 0, sets = 0;
+    SETS.forEach(function(s){
+      var ms = mat.set[s.id];
+      st += ms.stoneQty;
+      stCost += ms.stoneQty * ms.stoneCost;
+      if(ms.stoneQty <= s.min) low++;
+      sets += Math.min(ms.stoneQty, mat.wood[s.woodId].qty);
+    });
+    WOODS.forEach(function(w){
+      var mw = mat.wood[w.id];
+      wd += mw.qty;
+      wdCost += mw.qty * mw.cost;
+      if(mw.qty <= mw.min) low++;
+    });
+    $("mStone").innerHTML = st + '<small>개</small>';
+    $("mStoneD").textContent = "20종 · 원가 " + fw(stCost);
+    $("mWood").innerHTML = wd + '<small>개</small>';
+    $("mWoodD").textContent = "10종 · 원가 " + fw(wdCost);
+    $("mSets").innerHTML = sets + '<small>세트</small>';
+    $("mSetsD").textContent = "돌 " + st + "개 · 나무 " + wd + "개 중 적은 수량";
+    $("mLow").innerHTML = low + '<small>종</small>';
+    $("mLowCard").className = "stat" + (low ? " warn" : "");
+    $("mLowD").textContent = "보유 원가 합계 " + fw(stCost + wdCost);
+  }
+
+  function fillSaleSet(){
+    var sel = $("saleSet");
+    var prev = sel.value;
+    sel.innerHTML = SETS.map(function(s){
+      var stock = setStock(s);
+      return '<option value="' + s.id + '">' + esc(SET_NAME(s)) + ' · 가능 ' + stock.cap + '세트</option>';
+    }).join("");
+    if(prev && SET_DEF[prev]) sel.value = prev;
+  }
+
+  function updateSalePreview(){
+    var id = $("saleSet").value;
+    var s = SET_DEF[id];
+    if(!s){ $("salePreview").textContent = ""; return; }
+    var ms = mat.set[id], w = WOOD_DEF[s.woodId], mw = mat.wood[w.id];
+    var cap = Math.min(ms.stoneQty, mw.qty);
+    var qty = Math.max(1, Math.floor(num($("saleQty").value, 1)));
+    var ch = $("saleCh").value;
+    var profit;
+    var chName;
+    if(ch === "direct"){
+      profit = ms.priceSS - (ms.stoneCost + mw.cost + ms.packCost);
+      chName = "직거래 단순이익";
+    }else{
+      var m = calcMargin(ch === "coupang" ? ms.priceCP : ms.priceSS, ms.stoneCost, mw.cost, ms.packCost, ch);
+      profit = m.profit;
+      chName = (ch === "coupang" ? "쿠팡" : "스마트스토어") + " 예상이익";
+    }
+    $("salePreview").innerHTML =
+      "출고 가능 <b>" + cap + "세트</b> (돌 " + ms.stoneQty + " · " + esc(w.name) + " " + mw.qty + ") · " +
+      chName + " <b>" + fw(profit * qty) + "</b>" +
+      (qty > cap ? ' <span class="warn-txt">· 재고보다 많아 ' + cap + '세트만 차감됩니다</span>' : "");
+  }
+
+  function matRowsHTML(){
+    if(matView === "set"){
+      return SETS.map(function(s){
+        var ms = mat.set[s.id], w = WOOD_DEF[s.woodId], mw = mat.wood[w.id];
+        var cap = Math.min(ms.stoneQty, mw.qty);
+        var low = cap <= s.min;
+        return '<div class="mrow' + (low ? " is-low" : "") + '">' +
+          '<div class="mrow-main">' +
+            '<div class="mrow-name">' + esc(SET_NAME(s)) +
+              (low ? ' <span class="badge b-warn"><span class="dot"></span>부족</span>' : "") + '</div>' +
+            '<div class="mrow-sub">돌 ' + ms.stoneQty + '개 · ' + esc(w.name) + ' ' + mw.qty + '개 → 최대 ' + cap + '세트 · 원가 ' + fw(ms.stoneCost + mw.cost + ms.packCost) + '</div>' +
+          '</div>' +
+          '<div class="mrow-ctrl">' +
+            '<span class="qnum">' + cap + '<small>세트</small></span>' +
+            '<button class="btn btn-sm" type="button" data-msale="' + s.id + '"' + (cap <= 0 ? " disabled" : "") + '>출고 −1</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+    if(matView === "stone"){
+      return SETS.map(function(s){
+        var ms = mat.set[s.id];
+        var low = ms.stoneQty <= s.min;
+        return '<div class="mrow' + (low ? " is-low" : "") + '">' +
+          '<div class="mrow-main">' +
+            '<div class="mrow-name">' + esc(SET_LABEL(s)) + ' 돌 속판' +
+              (low ? ' <span class="badge b-warn"><span class="dot"></span>부족</span>' : "") + '</div>' +
+            '<div class="mrow-sub">원가 <input class="mini" type="number" min="0" inputmode="numeric" data-scost="' + s.id + '" value="' + ms.stoneCost + '" aria-label="돌 원가">원 · 안전 ' + s.min + '개</div>' +
+          '</div>' +
+          '<div class="mrow-ctrl">' +
+            '<button class="btn btn-sm" type="button" data-madj="stone" data-id="' + s.id + '" data-d="-1">−1</button>' +
+            '<span class="qnum">' + ms.stoneQty + '</span>' +
+            '<button class="btn btn-sm" type="button" data-madj="stone" data-id="' + s.id + '" data-d="1">+1</button>' +
+            '<button class="btn btn-sm btn-gold" type="button" data-madj="stone" data-id="' + s.id + '" data-d="10">+10</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+    if(matView === "wood"){
+      return WOODS.map(function(w){
+        var mw = mat.wood[w.id];
+        var low = mw.qty <= mw.min;
+        var shared = SETS.filter(function(s){ return s.woodId === w.id; });
+        return '<div class="mrow' + (low ? " is-low" : "") + '">' +
+          '<div class="mrow-main">' +
+            '<div class="mrow-name">' + esc(w.name) +
+              (low ? ' <span class="badge b-warn"><span class="dot"></span>부족</span>' : "") + '</div>' +
+            '<div class="mrow-sub">원가 <input class="mini" type="number" min="0" inputmode="numeric" data-wcost="' + w.id + '" value="' + mw.cost + '" aria-label="나무 원가">원 · 안전 ' + mw.min + '개 · ' +
+              shared.map(function(s){ return SET_LABEL(s); }).join("·") + ' 공용</div>' +
+          '</div>' +
+          '<div class="mrow-ctrl">' +
+            '<button class="btn btn-sm" type="button" data-madj="wood" data-id="' + w.id + '" data-d="-1">−1</button>' +
+            '<span class="qnum">' + mw.qty + '</span>' +
+            '<button class="btn btn-sm" type="button" data-madj="wood" data-id="' + w.id + '" data-d="1">+1</button>' +
+            '<button class="btn btn-sm btn-gold" type="button" data-madj="wood" data-id="' + w.id + '" data-d="10">+10</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+    if(!mat.logs.length){
+      return '<div class="empty"><b>아직 출고 기록이 없어요</b>세트를 출고하면 여기에 쌓입니다. 돌·나무가 함께 빠진 기록만 남아요.</div>';
+    }
+    return mat.logs.map(function(l){
+      return '<div class="logrow">' +
+        '<div><div class="t">' + esc(l.title) + '</div><div class="s">' + esc(l.t) + (l.memo ? " · " + esc(l.memo) : "") +
+          ' · 남은 돌 ' + l.stone + ' / 나무 ' + l.wood + '</div></div>' +
+        '<div class="p">+' + fn(l.profit) + '원</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderMatList(){
+    $("matList").innerHTML = matRowsHTML();
+    var chips = $("matChips").querySelectorAll(".chip");
+    for(var i=0;i<chips.length;i++){
+      chips[i].setAttribute("aria-pressed", chips[i].getAttribute("data-view") === matView ? "true" : "false");
+    }
+  }
+
+  function renderMatAll(){
+    renderMatSummary();
+    fillSaleSet();
+    updateSalePreview();
+    renderMatList();
+  }
+
+  /* 세트/자재 차감 */
+  function deductMaterial(setId, qty, opts){
+    opts = opts || {};
+    var s = SET_DEF[setId];
+    if(!s) return;
+    var ms = mat.set[setId];
+    var w = WOOD_DEF[s.woodId];
+    var mw = mat.wood[w.id];
+    var useWood = opts.mode !== "stone";
+    var cap = useWood ? Math.min(ms.stoneQty, mw.qty) : ms.stoneQty;
+    if(cap <= 0){
+      toast(SET_NAME(s) + (useWood ? " · 돌이나 나무 재고가 없어요" : " · 돌 재고가 없어요"));
+      return;
+    }
+    var n = Math.max(1, Math.floor(num(qty, 1)));
+    if(n > cap) n = cap;
+    var prev = {stone: ms.stoneQty, wood: mw.qty};
+
+    ms.stoneQty = ms.stoneQty - n;
+    if(useWood) mw.qty = mw.qty - n;
+
+    var profit = 0;
+    var chName = "자재 출고";
+    if(opts.channel === "direct"){
+      profit = (ms.priceSS - (ms.stoneCost + mw.cost + ms.packCost)) * n;
+      chName = "직거래";
+    }else if(opts.channel){
+      var m = calcMargin(opts.channel === "coupang" ? ms.priceCP : ms.priceSS, ms.stoneCost, mw.cost, ms.packCost, opts.channel);
+      profit = m.profit * n;
+      chName = opts.channel === "coupang" ? "쿠팡" : "스마트스토어";
+    }
+    var d = new Date();
+    var stamp = (d.getMonth()+1) + "/" + String(d.getDate()).padStart(2,"0") + " " +
+      String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+    var log = {
+      t: stamp,
+      title: SET_NAME(s) + " ×" + n + (useWood ? "" : " (돌만)") + " (" + chName + ")",
+      memo: opts.memo || "",
+      profit: Math.round(profit),
+      stone: ms.stoneQty,
+      wood: mw.qty
+    };
+    mat.logs.unshift(log);
+    mat.logs = mat.logs.slice(0, 30);
+    saveMat();
+    renderMatAll();
+    renderList();
+    renderMarginGrid();
+
+    toast((useWood ? "돌+나무 " + n + "세트 차감 · " : "돌 " + n + "개 차감 · ") +
+      SET_NAME(s) + " (돌 " + ms.stoneQty + " / 나무 " + mw.qty + ")", function(){
+        ms.stoneQty = prev.stone;
+        mw.qty = prev.wood;
+        var idx = mat.logs.indexOf(log);
+        if(idx >= 0) mat.logs.splice(idx, 1);
+        saveMat();
+        renderMatAll();
+        renderList();
+        renderMarginGrid();
+        toast("차감을 되돌렸어요");
+      });
+  }
+
+  function adjMaterial(kind, id, delta){
+    if(kind === "stone"){
+      var ms = mat.set[id];
+      if(!ms) return;
+      ms.stoneQty = Math.max(0, ms.stoneQty + delta);
+    }else{
+      var mw = mat.wood[id];
+      if(!mw) return;
+      mw.qty = Math.max(0, mw.qty + delta);
+    }
+    saveMat();
+    renderMatAll();
+    renderList();
+    renderMarginGrid();
+  }
+
+  /* ── 마진 렌더 ─────────────────────────── */
+  function renderMarginSummary(){
+    var ssSum = 0, cpSum = 0, profitSum = 0, vatSum = 0;
+    SETS.forEach(function(s){
+      var ms = mat.set[s.id], mw = mat.wood[s.woodId];
+      var ss = calcMargin(ms.priceSS, ms.stoneCost, mw.cost, ms.packCost, "smartstore");
+      var cp = calcMargin(ms.priceCP, ms.stoneCost, mw.cost, ms.packCost, "coupang");
+      ssSum += ss.marginPrice;
+      cpSum += cp.marginPrice;
+      profitSum += ss.profit;
+      vatSum += ss.payableVat;
+    });
+    var n = SETS.length || 1;
+    $("mgSsAvg").innerHTML = (ssSum / n * 100).toFixed(1) + '<small>%</small>';
+    $("mgSsAvgD").textContent = "수수료 " + num(mat.cfg.ssFee, 0) + "% 기준";
+    $("mgCpAvg").innerHTML = (cpSum / n * 100).toFixed(1) + '<small>%</small>';
+    $("mgCpAvgD").textContent = "수수료 " + num(mat.cfg.cpFee, 0) + "% 기준";
+    $("mgAvgProfit").innerHTML = fn(profitSum / n) + '<small>원</small>';
+    $("mgAvgProfitD").textContent = "스마트스토어 · 배송비 " + fw(mat.cfg.ssShip);
+    $("mgVat").innerHTML = fn(vatSum) + '<small>원</small>';
+    $("mgVatD").textContent = "20세트 1개씩 판매 시 · 스마트스토어";
+  }
+
+  function vatTableHTML(ss, cp){
+    function row(l, a, b, cls){
+      var c = cls ? ' class="' + cls + '"' : "";
+      return '<div' + c + '>' + l + '</div><div' + c + '>' + a + '</div><div' + c + '>' + b + '</div>';
+    }
+    return '<div class="vattbl">' +
+      row("", "스마트스토어", "쿠팡", "vh") +
+      row("판매가", fn(ss.price), fn(cp.price)) +
+      row("매출 부가세", fn(ss.salesVat), fn(cp.salesVat)) +
+      row("매입 부가세", "-" + fn(ss.purchaseVat), "-" + fn(cp.purchaseVat)) +
+      row("수수료", fn(ss.fee), fn(cp.fee)) +
+      row("수수료 부가세", "-" + fn(ss.feeVat), "-" + fn(cp.feeVat)) +
+      row("납부예정 부가세", fn(ss.payableVat), fn(cp.payableVat), "sum") +
+      row("실제 이익", fn(ss.profit), fn(cp.profit), "sum") +
+    '</div>';
+  }
+
+  function skuCardHTML(s){
+    var ms = mat.set[s.id], w = WOOD_DEF[s.woodId], mw = mat.wood[w.id];
+    var ss = calcMargin(ms.priceSS, ms.stoneCost, mw.cost, ms.packCost, "smartstore");
+    var cp = calcMargin(ms.priceCP, ms.stoneCost, mw.cost, ms.packCost, "coupang");
+    var cap = Math.min(ms.stoneQty, mw.qty);
+    var open = expandedSku === s.id;
+    var detail = open
+      ? '<div class="detail">' +
+          '<div class="dfields">' +
+            '<div><label>스마트스토어 판매가</label><input type="number" min="0" step="500" inputmode="numeric" data-edit="priceSS" data-sku="' + s.id + '" value="' + ms.priceSS + '"></div>' +
+            '<div><label>쿠팡 판매가</label><input type="number" min="0" step="500" inputmode="numeric" data-edit="priceCP" data-sku="' + s.id + '" value="' + ms.priceCP + '"></div>' +
+            '<div><label>돌 속판 원가 (VAT 포함)</label><input type="number" min="0" step="100" inputmode="numeric" data-edit="stoneCost" data-sku="' + s.id + '" value="' + ms.stoneCost + '"></div>' +
+            '<div><label>' + esc(w.name) + ' 원가 (VAT 포함)</label><input type="number" min="0" step="100" inputmode="numeric" data-editwood="' + w.id + '" value="' + mw.cost + '"></div>' +
+            '<div><label>포장 부자재</label><input type="number" min="0" step="100" inputmode="numeric" data-edit="packCost" data-sku="' + s.id + '" value="' + ms.packCost + '"></div>' +
+            '<div><label>출고 가능</label><input type="text" value="' + cap + '세트 (돌 ' + ms.stoneQty + ' / 나무 ' + mw.qty + ')" readonly></div>' +
+          '</div>' +
+          vatTableHTML(ss, cp) +
+        '</div>'
+      : "";
+    return '<article class="item" data-sku="' + s.id + '">' +
+      '<div class="item-top">' +
+        '<span class="code">' + esc(s.id.toUpperCase()) + '</span>' +
+        '<div class="names">' +
+          '<p class="short">' + esc(SET_NAME(s)) + '</p>' +
+          '<div class="full">원가 ' + fw(ss.totalCost) + ' (돌 ' + fn(ms.stoneCost) + ' + ' + esc(w.name) + ' ' + fn(mw.cost) + ' + 포장 ' + fn(ms.packCost) + ')</div>' +
+        '</div>' +
+        '<button class="icon-btn tog" type="button" data-toggle="' + s.id + '" aria-label="상세 ' + (open ? "닫기" : "열기") + '" title="상세 계산">' + (open ? "▲" : "▼") + '</button>' +
+      '</div>' +
+      '<div class="chgrid">' +
+        '<div class="chbox">' +
+          '<div class="chbox-h"><span class="cdot naver"></span>스마트스토어 · ' + fn(ss.price) + '원</div>' +
+          '<div class="chbox-profit">' + fw(ss.profit) + '</div>' +
+          '<div class="chbox-rate">마진 ' + pct1(ss.marginPrice) + ' · 원가대비 ' + pct1(ss.roiCost) + '</div>' +
+          '<div class="chbox-vat">납부예정 부가세 ' + fw(ss.payableVat) + '</div>' +
+        '</div>' +
+        '<div class="chbox">' +
+          '<div class="chbox-h"><span class="cdot coupang"></span>쿠팡 · ' + fn(cp.price) + '원</div>' +
+          '<div class="chbox-profit">' + fw(cp.profit) + '</div>' +
+          '<div class="chbox-rate">마진 ' + pct1(cp.marginPrice) + ' · 원가대비 ' + pct1(cp.roiCost) + '</div>' +
+          '<div class="chbox-vat">납부예정 부가세 ' + fw(cp.payableVat) + '</div>' +
+        '</div>' +
+      '</div>' +
+      detail +
+    '</article>';
+  }
+
+  function renderMarginGrid(){
+    var list = marginCat === "all" ? SETS : SETS.filter(function(s){ return s.cat === marginCat; });
+    $("skuGrid").innerHTML = list.map(skuCardHTML).join("");
+    var chips = $("marginChips").querySelectorAll(".chip");
+    for(var i=0;i<chips.length;i++){
+      chips[i].setAttribute("aria-pressed", chips[i].getAttribute("data-cat") === marginCat ? "true" : "false");
+    }
+  }
+
+  function renderMarginConfig(){
+    $("cfg-ss-fee").value = mat.cfg.ssFee;
+    $("cfg-cp-fee").value = mat.cfg.cpFee;
+    $("cfg-ss-ship").value = mat.cfg.ssShip;
+    $("cfg-cp-ship").value = mat.cfg.cpShip;
+  }
+
+  function renderLinkList(){
+    $("linkList").innerHTML = state.items.map(function(it){
+      var cur = it.sku ? (it.skuMode === "stone" ? "stone:" : "set:") + it.sku : "";
+      var opts = '<option value=""' + (cur === "" ? " selected" : "") + '>미연결</option>' +
+        '<optgroup label="세트 (돌 + 나무)">' + SETS.map(function(s){
+          var v = "set:" + s.id;
+          return '<option value="' + v + '"' + (cur === v ? " selected" : "") + '>' + esc(SET_NAME(s)) + '</option>';
+        }).join("") + '</optgroup>' +
+        '<optgroup label="돌만 (상판단품)">' + SETS.map(function(s){
+          var v = "stone:" + s.id;
+          return '<option value="' + v + '"' + (cur === v ? " selected" : "") + '>' + esc(SET_LABEL(s)) + ' 돌 속판</option>';
+        }).join("") + '</optgroup>';
+      return '<div class="linkrow">' +
+        '<span class="code">' + esc(it.code) + '</span>' +
+        '<span class="linkname" title="' + esc(it.short) + '">' + esc(it.short) + '</span>' +
+        '<select data-link="' + esc(it.code) + '" aria-label="' + esc(it.short) + ' 세트 연결">' + opts + '</select>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderCalcOutput(){
+    var price = Math.max(0, num($("calcPrice").value, 0));
+    var stone = Math.max(0, num($("calcStone").value, 0));
+    var wood = Math.max(0, num($("calcWood").value, 0));
+    var pack = Math.max(0, num($("calcPack").value, 0));
+    var ss = calcMargin(price, stone, wood, pack, "smartstore");
+    var cp = calcMargin(price, stone, wood, pack, "coupang");
+    var name = $("calcName").value.trim();
+    function box(label, cls, m, chName){
+      return '<div class="chbox">' +
+        '<div class="chbox-h"><span class="cdot ' + cls + '"></span>' + chName + '</div>' +
+        '<div class="chbox-profit">' + fw(m.profit) + '</div>' +
+        '<div class="chbox-rate">마진 ' + pct1(m.marginPrice) + ' · 원가대비 ' + pct1(m.roiCost) + '</div>' +
+        '<div class="chbox-vat">판매가 ' + fn(m.price) + ' · 총원가 ' + fn(m.totalCost) + ' · 부가세 ' + fn(m.payableVat) + '</div>' +
+      '</div>';
+    }
+    $("calcOut").innerHTML = box("ss", "naver", ss, "스마트스토어") + box("cp", "coupang", cp, "쿠팡") +
+      '<div style="grid-column:1 / -1;font-size:11.5px;color:var(--sub);font-weight:600">' +
+        esc(name || "직접 입력") + ' · 총원가 ' + fw(ss.totalCost) + ' (돌 ' + fn(stone) + ' + 나무 ' + fn(wood) + ' + 포장 ' + fn(pack) + ')' +
+      '</div>';
+  }
+
+  function renderCalcPick(){
+    var sel = $("calcPick");
+    var prev = sel.value;
+    sel.innerHTML = '<option value="">— 직접 입력 —</option>' + state.items.map(function(it){
+      return '<option value="' + esc(it.code) + '">' + esc(it.code + " · " + it.short) + '</option>';
+    }).join("");
+    if(prev) sel.value = prev;
+  }
+
+  function renderMarginAll(){
+    renderMarginConfig();
+    renderMarginSummary();
+    renderMarginGrid();
+    renderCalcPick();
+    renderCalcOutput();
+    renderLinkList();
+  }
+
+  /* ── 이벤트: 상품 목록 ─────────────────── */
   listEl.addEventListener("click", function(e){
     var btn = e.target.closest("button[data-act]");
     if(!btn || btn.disabled) return;
@@ -978,6 +1913,14 @@
       toast("포천창고에서 " + n + "개 보충 · 사무실 " + it.office + "개 · 창고 " + it.warehouse + "개", function(){
         it.office = snap.office; it.warehouse = snap.warehouse;
         saveState(); renderAll(); toast("보충을 되돌렸어요");
+      });
+    }else if(act === "matdec"){
+      var lk = linkOf(it);
+      if(!lk) return;
+      deductMaterial(lk.set.id, 1, {
+        mode: lk.mode,
+        channel: it.ch === "coupang" ? "coupang" : "smartstore",
+        memo: it.code + " 출고 반영"
       });
     }else if(act === "del"){
       deleteItem(it);
@@ -1059,12 +2002,12 @@
     var idx = state.items.indexOf(it);
     lastDeleted = {item: it, index: idx};
     state.items.splice(idx, 1);
-    saveState(); renderAll();
+    saveState(); renderAll(); renderLinkList();
     toast('"' + it.short + '" 삭제됨', function(){
       if(!lastDeleted) return;
       state.items.splice(Math.min(lastDeleted.index, state.items.length), 0, lastDeleted.item);
       lastDeleted = null;
-      saveState(); renderAll();
+      saveState(); renderAll(); renderLinkList();
       toast("복구했어요");
     });
   }
@@ -1084,6 +2027,183 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ el.classList.remove("on"); }, undoFn ? 7000 : 2600);
   }
+
+  /* ── 탭 전환 ───────────────────────────── */
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  for(var ti=0; ti<tabBtns.length; ti++){
+    tabBtns[ti].addEventListener("click", function(){
+      setTab(this.getAttribute("data-tab"));
+    });
+  }
+
+  /* ── 자재 탭 이벤트 ───────────────────── */
+  $("saleSet").addEventListener("change", updateSalePreview);
+  $("saleCh").addEventListener("change", updateSalePreview);
+  $("saleQty").addEventListener("input", updateSalePreview);
+
+  $("saleGo").addEventListener("click", function(){
+    var id = $("saleSet").value;
+    var qty = Math.max(1, Math.floor(num($("saleQty").value, 1)));
+    var memo = $("saleMemo").value.trim();
+    var ch = $("saleCh").value;
+    deductMaterial(id, qty, {channel: ch, memo: memo, mode: "set"});
+    $("saleMemo").value = "";
+    $("saleQty").value = "1";
+  });
+
+  $("matChips").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-view]");
+    if(!b) return;
+    matView = b.getAttribute("data-view");
+    renderMatList();
+  });
+
+  $("matList").addEventListener("click", function(e){
+    var saleBtn = e.target.closest("button[data-msale]");
+    if(saleBtn && !saleBtn.disabled){
+      deductMaterial(saleBtn.getAttribute("data-msale"), 1, {channel: "smartstore", memo: ""});
+      return;
+    }
+    var adjBtn = e.target.closest("button[data-madj]");
+    if(adjBtn){
+      adjMaterial(adjBtn.getAttribute("data-madj"), adjBtn.getAttribute("data-id"), parseInt(adjBtn.getAttribute("data-d"),10) || 0);
+    }
+  });
+
+  $("matList").addEventListener("change", function(e){
+    var t = e.target;
+    if(t.hasAttribute("data-scost")){
+      var id = t.getAttribute("data-scost");
+      mat.set[id].stoneCost = Math.max(0, num(t.value, 0));
+      saveMat();
+      renderMatAll();
+      renderMarginAll();
+      renderList();
+      toast("돌 원가 저장됨");
+    }else if(t.hasAttribute("data-wcost")){
+      var wid = t.getAttribute("data-wcost");
+      mat.wood[wid].cost = Math.max(0, num(t.value, 0));
+      saveMat();
+      renderMatAll();
+      renderMarginAll();
+      renderList();
+      toast("나무 원가 저장됨 · 같은 밑판 쓰는 세트에 함께 반영");
+    }
+  });
+
+  $("matReset").addEventListener("click", function(){
+    if(!confirm("돌·나무 재고와 마진 설정(수수료·원가)이 처음 값으로 돌아갑니다.\n상품 27종 재고는 그대로예요. 계속할까요?\n(먼저 자재 CSV로 내보내 두면 안전해요)")) return;
+    mat = defaultMat();
+    saveMat();
+    renderMatAll();
+    renderMarginAll();
+    renderList();
+    toast("자재·마진을 처음 값으로 초기화했어요");
+  });
+
+  /* ── 마진 탭 이벤트 ───────────────────── */
+  ["cfg-ss-fee","cfg-cp-fee","cfg-ss-ship","cfg-cp-ship"].forEach(function(id){
+    $(id).addEventListener("change", function(){
+      mat.cfg.ssFee = Math.max(0, num($("cfg-ss-fee").value, 0));
+      mat.cfg.cpFee = Math.max(0, num($("cfg-cp-fee").value, 0));
+      mat.cfg.ssShip = Math.max(0, num($("cfg-ss-ship").value, 0));
+      mat.cfg.cpShip = Math.max(0, num($("cfg-cp-ship").value, 0));
+      saveMat();
+      renderMarginAll();
+      renderList();
+      toast("채널 설정 반영됨");
+    });
+  });
+
+  $("marginChips").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-cat]");
+    if(!b) return;
+    marginCat = b.getAttribute("data-cat");
+    renderMarginGrid();
+  });
+
+  $("skuGrid").addEventListener("click", function(e){
+    var b = e.target.closest("[data-toggle]");
+    if(!b) return;
+    var id = b.getAttribute("data-toggle");
+    expandedSku = (expandedSku === id) ? null : id;
+    renderMarginGrid();
+  });
+
+  $("skuGrid").addEventListener("change", function(e){
+    var t = e.target;
+    if(t.hasAttribute("data-edit")){
+      var id = t.getAttribute("data-sku");
+      var f = t.getAttribute("data-edit");
+      if(!mat.set[id]) return;
+      mat.set[id][f] = Math.max(0, num(t.value, 0));
+      saveMat();
+      renderMarginAll();
+      renderList();
+      toast("저장됨 · " + SET_NAME(SET_DEF[id]));
+    }else if(t.hasAttribute("data-editwood")){
+      var wid = t.getAttribute("data-editwood");
+      mat.wood[wid].cost = Math.max(0, num(t.value, 0));
+      saveMat();
+      renderMarginAll();
+      renderMatAll();
+      renderList();
+      toast("나무 원가 저장됨 · 같은 밑판 쓰는 세트에 함께 반영");
+    }
+  });
+
+  $("linkList").addEventListener("change", function(e){
+    var t = e.target;
+    if(!t.hasAttribute("data-link")) return;
+    var it = find(t.getAttribute("data-link"));
+    if(!it) return;
+    var v = t.value;
+    if(!v){ it.sku = ""; it.skuMode = ""; }
+    else {
+      var parts = v.split(":");
+      if(!SET_DEF[parts[1]]) return;
+      it.skuMode = parts[0] === "stone" ? "stone" : "set";
+      it.sku = parts[1];
+    }
+    saveState();
+    renderList();
+    renderLinkList();
+    toast(v ? (it.code + " → " + (it.skuMode === "stone" ? SET_LABEL(SET_DEF[it.sku]) + " 돌만" : SET_NAME(SET_DEF[it.sku])) + " 연결됨")
+            : (it.code + " 연결 해제됨"));
+  });
+
+  $("calcPick").addEventListener("change", function(){
+    var code = $("calcPick").value;
+    var it = code ? find(code) : null;
+    if(!it){
+      $("calcName").value = "";
+      $("calcPrice").value = 0;
+      $("calcStone").value = 0;
+      $("calcWood").value = 0;
+      $("calcPack").value = 200;
+      renderCalcOutput();
+      return;
+    }
+    $("calcName").value = it.short;
+    $("calcPrice").value = (it.price === null || it.price === undefined) ? 0 : it.price;
+    var lk = linkOf(it);
+    if(lk){
+      var ms = mat.set[lk.set.id], mw = mat.wood[lk.set.woodId];
+      $("calcStone").value = ms.stoneCost;
+      $("calcWood").value = lk.mode === "set" ? mw.cost : 0;
+      $("calcPack").value = ms.packCost;
+    }else{
+      $("calcStone").value = 0;
+      $("calcWood").value = 0;
+      $("calcPack").value = 200;
+    }
+    renderCalcOutput();
+  });
+
+  ["calcName","calcPrice","calcStone","calcWood","calcPack"].forEach(function(id){
+    $(id).addEventListener("input", renderCalcOutput);
+    $(id).addEventListener("change", renderCalcOutput);
+  });
 
   /* ── add dialog ─────────────────────── */
   var dlg = $("addDlg");
@@ -1136,12 +2256,16 @@
       stock: stockRaw === "" ? null : Math.max(0, parseInt(stockRaw,10) || 0),
       safety: safetyRaw === "" ? 5 : Math.max(0, parseInt(safetyRaw,10) || 0),
       memo: $("fMemo").value.trim(),
-      url: url
+      url: url,
+      sku: "",
+      skuMode: ""
     };
-    state.items.push(item);
+    state.items.push(normalize(item));
     saveState();
     filter = "all"; chFilter = "all"; query = ""; $("q").value = ""; $("qClear").classList.remove("on");
     renderAll();
+    renderCalcPick();
+    renderLinkList();
     closeAdd();
     toast(item.short + " 추가됨");
     window.scrollTo({top: listEl.getBoundingClientRect().top + window.pageYOffset - 70, behavior:"smooth"});
@@ -1152,6 +2276,17 @@
     var s = (v === null || v === undefined) ? "" : String(v);
     if(/[",\n\r]/.test(s)) return '"' + s.replace(/"/g,'""') + '"';
     return s;
+  }
+  function downloadCSV(name, rows){
+    var d = new Date();
+    var stamp = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    var blob = new Blob(["\ufeff" + rows.join("\r\n")], {type:"text/csv;charset=utf-8;"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name + "-" + stamp + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
   }
   function exportCSV(){
     var head = ["상품코드","상품명","카테고리","판매채널","판매가","정가","판매상태","재고수량","안전재고","사무실재고","사무실최소기준","포천창고재고","재고상태","쿠팡가 참고","메모","상품링크"];
@@ -1169,28 +2304,64 @@
         STATUS_LABEL[statusOf(it)], it.cp || "", it.memo || "", it.url || ""
       ].map(csvCell).join(","));
     });
-    var d = new Date();
-    var stamp = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
-    var blob = new Blob(["\ufeff" + rows.join("\r\n")], {type:"text/csv;charset=utf-8;"});
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "천석가마-재고-" + stamp + ".csv";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+    downloadCSV("천석가마-재고", rows);
     toast("CSV 내보내기 완료 · " + state.items.length + "종");
   }
   ["csvTop","csvBtn","csvBtn2"].forEach(function(id){ $(id).addEventListener("click", exportCSV); });
 
-  /* ── reset ──────────────────────────── */
+  function exportMatCSV(){
+    var head = ["구분","ID","이름","규격","돌재고","나무재고","출고가능세트","안전재고","원가(VAT포함)"];
+    var rows = [head.map(csvCell).join(",")];
+    SETS.forEach(function(s){
+      var ms = mat.set[s.id], w = WOOD_DEF[s.woodId], mw = mat.wood[w.id];
+      rows.push(["세트", s.id.toUpperCase(), SET_NAME(s), s.opt, ms.stoneQty, mw.qty, Math.min(ms.stoneQty, mw.qty), s.min, ms.stoneCost + mw.cost + ms.packCost].map(csvCell).join(","));
+    });
+    SETS.forEach(function(s){
+      var ms = mat.set[s.id];
+      rows.push(["돌 속판", s.id.toUpperCase(), SET_LABEL(s) + " 돌 속판", s.opt, ms.stoneQty, "", "", s.min, ms.stoneCost].map(csvCell).join(","));
+    });
+    WOODS.forEach(function(w){
+      var mw = mat.wood[w.id];
+      rows.push(["나무 밑판", w.id.toUpperCase(), w.name, w.shape, "", mw.qty, "", mw.min, mw.cost].map(csvCell).join(","));
+    });
+    downloadCSV("천석가마-자재", rows);
+    toast("자재 CSV 내보내기 완료 · 세트 20 · 돌 20 · 나무 10");
+  }
+  $("matCsv").addEventListener("click", exportMatCSV);
+
+  function exportMarginCSV(){
+    var head = ["세트","분류","규격","돌원가","나무원가","포장","총원가",
+      "스스판매가","스스수수료","스스매출VAT","스스매입VAT","스스수수료VAT","스스납부VAT","스스실제이익","스스마진율","스스원가이익률",
+      "쿠팡판매가","쿠팡수수료","쿠팡납부VAT","쿠팡실제이익","쿠팡마진율","쿠팡원가이익률","출고가능세트"];
+    var rows = [head.map(csvCell).join(",")];
+    SETS.forEach(function(s){
+      var ms = mat.set[s.id], w = WOOD_DEF[s.woodId], mw = mat.wood[w.id];
+      var ss = calcMargin(ms.priceSS, ms.stoneCost, mw.cost, ms.packCost, "smartstore");
+      var cp = calcMargin(ms.priceCP, ms.stoneCost, mw.cost, ms.packCost, "coupang");
+      rows.push([
+        SET_NAME(s), s.cat, s.opt, ms.stoneCost, mw.cost, ms.packCost, ss.totalCost,
+        Math.round(ss.price), Math.round(ss.fee), Math.round(ss.salesVat), Math.round(ss.purchaseVat), Math.round(ss.feeVat), Math.round(ss.payableVat), Math.round(ss.profit),
+        (ss.marginPrice*100).toFixed(1) + "%", (ss.roiCost*100).toFixed(1) + "%",
+        Math.round(cp.price), Math.round(cp.fee), Math.round(cp.payableVat), Math.round(cp.profit),
+        (cp.marginPrice*100).toFixed(1) + "%", (cp.roiCost*100).toFixed(1) + "%",
+        Math.min(ms.stoneQty, mw.qty)
+      ].map(csvCell).join(","));
+    });
+    downloadCSV("천석가마-마진", rows);
+    toast("마진표 CSV 내보내기 완료 · 20종");
+  }
+  $("marginCsv").addEventListener("click", exportMarginCSV);
+
+  /* ── reset (상품) ───────────────────── */
   $("resetBtn").addEventListener("click", function(){
     if(!confirm("모든 수정 내용이 사라지고 처음 27개 상품(네이버 17 · 쿠팡 10) 기본값으로 돌아갑니다.\n계속할까요?\n(먼저 CSV로 내보내 두면 안전해요)")) return;
     lastDeleted = null;
-    state = {items: clone(SEED), updatedAt:null};
+    state = {items: clone(SEED).map(normalize), updatedAt:null};
     try{ localStorage.removeItem(KEY); }catch(e){}
     saveState();
     filter = "all"; chFilter = "all"; query = ""; $("q").value = ""; $("qClear").classList.remove("on");
     renderAll();
+    renderLinkList();
     toast("처음 상태로 초기화했어요");
   });
 
@@ -1240,6 +2411,8 @@
 
   /* ── init ───────────────────────────── */
   renderAll();
+  renderMatAll();
+  renderMarginAll();
   if(state.migrated){
     saveState();
     renderAll();
