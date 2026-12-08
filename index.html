@@ -378,6 +378,24 @@
   }
   .qnum{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;min-width:30px;text-align:right;letter-spacing:-.03em}
   .qnum small{font-size:10.5px;color:var(--sub);margin-left:2px;font-weight:700}
+  /* 수량 직접 입력칸 (돌 속판·나무 밑판) */
+  .qnum-in{
+    width:62px;height:32px;border:1px solid var(--line);border-radius:9px;background:#FFFDF8;
+    text-align:center;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;
+    letter-spacing:-.03em;color:var(--ink);padding:0 4px;outline:none;cursor:text;
+    -moz-appearance:textfield;transition:border-color .12s,background .12s,box-shadow .12s;
+  }
+  .qnum-in::-webkit-outer-spin-button,.qnum-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .qnum-in:hover{border-color:#DCC7A5;background:#FFFBF3}
+  .qnum-in:focus{border-color:#C9A87A;background:#FFF6E8;box-shadow:0 0 0 3px rgba(201,168,122,.16)}
+  .mrow-ctrl .btn-sm{padding:7px 8px;min-width:42px;justify-content:center;font-size:12.5px}
+  .mrow-ctrl .btn-sm:not(.btn-gold){background:#FFFDF8}
+  .mrow-ctrl .btn-sm:disabled{opacity:.38;cursor:default;box-shadow:none}
+  @media(max-width:430px){
+    .mrow-ctrl{gap:4px}
+    .mrow-ctrl .btn-sm{padding:7px 5px;min-width:38px;font-size:12px;border-radius:8px}
+    .qnum-in{width:56px;height:32px}
+  }
   .mini{
     width:66px;height:26px;border:1px solid var(--line);border-radius:7px;background:#FFFDF8;
     text-align:right;font-size:11.5px;font-weight:700;outline:none;font-variant-numeric:tabular-nums;
@@ -684,6 +702,7 @@
 
       <div class="foot">
         <b>자재 안내</b> · 세트 하나에 <b>돌 속판 1개 + 나무 밑판 1개</b>가 들어갑니다. 같은 규격의 원형·사각 나무 밑판은 <b>볼록/평면 세트가 함께</b> 쓰기 때문에, 한쪽을 팔면 다른 쪽 출고 가능 수량도 같이 줄어요. 그래서 <b>출고 가능 세트 = 돌 재고와 나무 재고 중 적은 쪽</b>입니다. 출고 기록은 아래 <b>입출고 이력</b>에 남고, 잘못 눌렀을 때는 알림의 <b>되돌리기</b>로 되돌릴 수 있어요.<br>
+        <b>수량</b> · 돌 속판·나무 밑판 모두 가운데 <b>숫자를 눌러 바로 입력</b>할 수 있어요(입력하면 자동 저장). 1~10개 단위로 고칠 때는 <b>−10 · −1 · +1 · +10</b> 버튼을 쓰면 됩니다.<br>
         <b>원가</b> · 돌 속판 원가·나무 밑판 원가는 여기서 바로 고칠 수 있고, 고친 값이 💰 마진·부가세 계산에 그대로 쓰입니다. 포장비 200원은 엑셀 기준입니다.
       </div>
     </section>
@@ -1579,10 +1598,11 @@
             '<div class="mrow-sub">원가 <input class="mini" type="number" min="0" inputmode="numeric" data-scost="' + s.id + '" value="' + ms.stoneCost + '" aria-label="돌 원가">원 · 안전 ' + s.min + '개</div>' +
           '</div>' +
           '<div class="mrow-ctrl">' +
-            '<button class="btn btn-sm" type="button" data-madj="stone" data-id="' + s.id + '" data-d="-1">−1</button>' +
-            '<span class="qnum">' + ms.stoneQty + '</span>' +
-            '<button class="btn btn-sm" type="button" data-madj="stone" data-id="' + s.id + '" data-d="1">+1</button>' +
-            '<button class="btn btn-sm btn-gold" type="button" data-madj="stone" data-id="' + s.id + '" data-d="10">+10</button>' +
+            '<button class="btn btn-sm" type="button" data-madj="stone" data-id="' + s.id + '" data-d="-10" aria-label="' + esc(SET_LABEL(s)) + ' 돌 10개 빼기"' + (ms.stoneQty <= 0 ? " disabled" : "") + '>−10</button>' +
+            '<button class="btn btn-sm" type="button" data-madj="stone" data-id="' + s.id + '" data-d="-1" aria-label="' + esc(SET_LABEL(s)) + ' 돌 1개 빼기"' + (ms.stoneQty <= 0 ? " disabled" : "") + '>−1</button>' +
+            '<input class="qnum-in" type="number" min="0" step="1" inputmode="numeric" data-mqty="stone" data-id="' + s.id + '" value="' + ms.stoneQty + '" aria-label="' + esc(SET_LABEL(s)) + ' 돌 속판 수량 (눌러서 직접 입력)" title="눌러서 수량을 직접 입력">' +
+            '<button class="btn btn-sm" type="button" data-madj="stone" data-id="' + s.id + '" data-d="1" aria-label="' + esc(SET_LABEL(s)) + ' 돌 1개 더하기">+1</button>' +
+            '<button class="btn btn-sm btn-gold" type="button" data-madj="stone" data-id="' + s.id + '" data-d="10" aria-label="' + esc(SET_LABEL(s)) + ' 돌 10개 더하기">+10</button>' +
           '</div>' +
         '</div>';
       }).join("");
@@ -1600,10 +1620,11 @@
               shared.map(function(s){ return SET_LABEL(s); }).join("·") + ' 공용</div>' +
           '</div>' +
           '<div class="mrow-ctrl">' +
-            '<button class="btn btn-sm" type="button" data-madj="wood" data-id="' + w.id + '" data-d="-1">−1</button>' +
-            '<span class="qnum">' + mw.qty + '</span>' +
-            '<button class="btn btn-sm" type="button" data-madj="wood" data-id="' + w.id + '" data-d="1">+1</button>' +
-            '<button class="btn btn-sm btn-gold" type="button" data-madj="wood" data-id="' + w.id + '" data-d="10">+10</button>' +
+            '<button class="btn btn-sm" type="button" data-madj="wood" data-id="' + w.id + '" data-d="-10" aria-label="' + esc(w.name) + ' 10개 빼기"' + (mw.qty <= 0 ? " disabled" : "") + '>−10</button>' +
+            '<button class="btn btn-sm" type="button" data-madj="wood" data-id="' + w.id + '" data-d="-1" aria-label="' + esc(w.name) + ' 1개 빼기"' + (mw.qty <= 0 ? " disabled" : "") + '>−1</button>' +
+            '<input class="qnum-in" type="number" min="0" step="1" inputmode="numeric" data-mqty="wood" data-id="' + w.id + '" value="' + mw.qty + '" aria-label="' + esc(w.name) + ' 수량 (눌러서 직접 입력)" title="눌러서 수량을 직접 입력">' +
+            '<button class="btn btn-sm" type="button" data-madj="wood" data-id="' + w.id + '" data-d="1" aria-label="' + esc(w.name) + ' 1개 더하기">+1</button>' +
+            '<button class="btn btn-sm btn-gold" type="button" data-madj="wood" data-id="' + w.id + '" data-d="10" aria-label="' + esc(w.name) + ' 10개 더하기">+10</button>' +
           '</div>' +
         '</div>';
       }).join("");
@@ -1696,6 +1717,60 @@
         renderMarginGrid();
         toast("차감을 되돌렸어요");
       });
+  }
+
+  /* ── 수량 직접 입력 (돌·나무) ─────────── */
+  function matQtyOf(kind, id){
+    if(kind === "stone") return mat.set[id] ? mat.set[id].stoneQty : 0;
+    return mat.wood[id] ? mat.wood[id].qty : 0;
+  }
+  function matIsLow(kind, id){
+    if(kind === "stone"){
+      var ms = mat.set[id], s = SET_DEF[id];
+      return !!(ms && s && ms.stoneQty <= s.min);
+    }
+    var mw = mat.wood[id];
+    return !!(mw && mw.qty <= mw.min);
+  }
+  /* 상태만 저장하고, 입력 중인 DOM(칸)은 그대로 둔다 */
+  function setMatQty(kind, id, qty){
+    var q = Math.max(0, Math.floor(num(qty, 0)));
+    if(kind === "stone"){
+      if(!mat.set[id]) return 0;
+      mat.set[id].stoneQty = q;
+    }else{
+      if(!mat.wood[id]) return 0;
+      mat.wood[id].qty = q;
+    }
+    saveMat();
+    return q;
+  }
+  /* 목록을 다시 그리지 않고 요약·출고 선택지만 갱신 */
+  function refreshMatSoft(){
+    renderMatSummary();
+    fillSaleSet();
+    updateSalePreview();
+  }
+  /* 한 줄(row)의 부족 표시·빼기 버튼 상태만 맞춘다 */
+  function syncMatRow(row, kind, id){
+    if(!row) return;
+    var low = matIsLow(kind, id);
+    row.classList.toggle("is-low", low);
+    var nameEl = row.querySelector(".mrow-name");
+    if(nameEl){
+      var badge = nameEl.querySelector(".badge.b-warn");
+      if(low && !badge){
+        badge = document.createElement("span");
+        badge.className = "badge b-warn";
+        badge.innerHTML = '<span class="dot"></span>부족';
+        nameEl.appendChild(badge);
+      }else if(!low && badge){
+        nameEl.removeChild(badge);
+      }
+    }
+    var minus = row.querySelectorAll('button[data-madj][data-d^="-"]');
+    var off = matQtyOf(kind, id) <= 0;
+    for(var i=0;i<minus.length;i++){ minus[i].disabled = off; }
   }
 
   function adjMaterial(kind, id, delta){
@@ -2066,6 +2141,45 @@
     renderMatList();
   });
 
+  /* 숫자 칸: 누르면 전체 선택해서 바로 덮어쓰기 (두 번째 탭부터는 커서 위치 조정) */
+  var matQtyTouched = null;
+  $("matList").addEventListener("mousedown", function(e){
+    var t = e.target;
+    if(t && t.classList && t.classList.contains("qnum-in")){
+      matQtyTouched = (document.activeElement === t) ? t : null;
+    }
+  });
+  $("matList").addEventListener("focusin", function(e){
+    var t = e.target;
+    if(t && t.classList && t.classList.contains("qnum-in")){
+      try{ t.select(); }catch(err){}
+    }
+  });
+  $("matList").addEventListener("click", function(e){
+    var t = e.target;
+    if(t && t.classList && t.classList.contains("qnum-in") && matQtyTouched !== t){
+      try{ t.select(); }catch(err){}
+    }
+    matQtyTouched = null;
+  });
+  $("matList").addEventListener("keydown", function(e){
+    var t = e.target;
+    if(t && t.classList && t.classList.contains("qnum-in") && e.key === "Enter"){
+      e.preventDefault();
+      t.blur();
+    }
+  });
+  /* 입력하는 동안: 상태·저장·요약만 갱신 (칸은 그대로 유지) */
+  $("matList").addEventListener("input", function(e){
+    var t = e.target;
+    if(!t || !t.classList || !t.classList.contains("qnum-in")) return;
+    if(t.value.trim() === "") return;
+    var kind = t.getAttribute("data-mqty"), id = t.getAttribute("data-id");
+    setMatQty(kind, id, t.value);
+    refreshMatSoft();
+    syncMatRow(t.closest(".mrow"), kind, id);
+  });
+
   $("matList").addEventListener("click", function(e){
     var saleBtn = e.target.closest("button[data-msale]");
     if(saleBtn && !saleBtn.disabled){
@@ -2096,6 +2210,17 @@
       renderMarginAll();
       renderList();
       toast("나무 원가 저장됨 · 같은 밑판 쓰는 세트에 함께 반영");
+    }else if(t.classList && t.classList.contains("qnum-in")){
+      var qk = t.getAttribute("data-mqty"), qid = t.getAttribute("data-id");
+      var raw = t.value.trim();
+      // 비워 둔 채로 나가면 0으로 지우지 않고 원래 수량으로 되돌린다
+      var qv = raw === "" ? matQtyOf(qk, qid) : Math.max(0, Math.floor(num(raw, 0)));
+      setMatQty(qk, qid, qv);
+      t.value = qv;
+      refreshMatSoft();
+      syncMatRow(t.closest(".mrow"), qk, qid);
+      renderList();
+      renderMarginGrid();
     }
   });
 
